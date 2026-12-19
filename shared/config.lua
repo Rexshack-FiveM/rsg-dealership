@@ -93,8 +93,8 @@ Config.Lock = { Key = 'L', Distance = 8.0, Cooldown = 800 }
 Config.Engine = { Enabled = true, Key = 'G', AutoStart = false, StopOnExit = true }
 
 -- Fuel use, pumps and the petrol can are in rsg-fuel (start it before this resource). Here: the fuel level (0-100) is saved with the car,
--- an empty car cannot be started, and ShowGauge shows the "Locked" / "Engine off" text while driving.
-Config.Fuel = { Enabled = true, ShowGauge = true }
+-- an empty car cannot be started, and ShowGauge shows the "Locked" / "Engine off" text while driving (not needed with the rsg-hud car dashboard).
+Config.Fuel = { Enabled = true, ShowGauge = false } -- ShowGauge is off because the rsg-hud car dashboard shows locked and engine state
 
 -- Damage is saved to the database every Interval seconds, when a car is returned and when the resource stops, and is
 -- restored when the car is collected (also after a server restart). Wrecks are kept at MinEngine so they can be repaired.

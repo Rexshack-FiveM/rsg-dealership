@@ -92,5 +92,10 @@
   "financed": "Financé",
   "interest": "Intérêts",
   "out_label": "Sortie",
-  "paid_label": "Payées"
+  "paid_label": "Payées",
+  "key_engine": "Moteur allumé ou éteint",
+  "engine_on": "Moteur démarré.",
+  "engine_off": "Moteur éteint.",
+  "engine_broken": "Le moteur est trop endommagé pour démarrer.",
+  "fuel_empty": "Panne d'essence."
 }

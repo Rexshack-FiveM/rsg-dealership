@@ -92,5 +92,10 @@
   "financed": "Financiado",
   "interest": "Interés",
   "out_label": "Fuera",
-  "paid_label": "Pagadas"
+  "paid_label": "Pagadas",
+  "key_engine": "Motor encendido o apagado",
+  "engine_on": "Motor arrancado.",
+  "engine_off": "Motor apagado.",
+  "engine_broken": "El motor está demasiado dañado para arrancar.",
+  "fuel_empty": "Sin gasolina."
 }

@@ -12,6 +12,7 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Limited stock. The price rises as the last cars sell.
 - Imports: an automatic agent orders cars that sell well and run low, paid from the dealership funds (sales fill the funds). Shipments take time and can be held up. Staff can order imports and change the funds.
 - Lock and unlock your car with L (or `/lock`) beside it. Only the owner can.
+- Engine key: G or `/engine` starts and stops the engine (it no longer starts by itself; `Config.Engine.AutoStart = true` restores that).
 - Fuel: cars use fuel while the engine runs (more with speed) and stop when empty. Refuel at petrol stations by holding E; a gauge shows the level.
 - Damage (engine, body, petrol tank) and fuel are saved and restored on collecting, also after a server restart. Repairs are paid in the showroom.
 - Collect your car at the bay and return it to the dealership. One car out per agreement.

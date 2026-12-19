@@ -92,5 +92,10 @@
   "financed": "Finanziert",
   "interest": "Zinsen",
   "out_label": "Draußen",
-  "paid_label": "Bezahlt"
+  "paid_label": "Bezahlt",
+  "key_engine": "Motor an oder aus",
+  "engine_on": "Motor gestartet.",
+  "engine_off": "Motor aus.",
+  "engine_broken": "Der Motor ist zu beschädigt zum Starten.",
+  "fuel_empty": "Kein Sprit mehr."
 }

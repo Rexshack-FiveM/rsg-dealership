@@ -92,5 +92,10 @@
   "financed": "Financed",
   "interest": "Interest",
   "out_label": "Out",
-  "paid_label": "Paid"
+  "paid_label": "Paid",
+  "key_engine": "Engine on or off",
+  "engine_on": "Engine started.",
+  "engine_off": "Engine off.",
+  "engine_broken": "The engine is too damaged to start.",
+  "fuel_empty": "Out of fuel."
 }

@@ -92,5 +92,10 @@
   "financed": "Gefinancierd",
   "interest": "Rente",
   "out_label": "Buiten",
-  "paid_label": "Betaald"
+  "paid_label": "Betaald",
+  "key_engine": "Motor aan of uit",
+  "engine_on": "Motor gestart.",
+  "engine_off": "Motor uit.",
+  "engine_broken": "De motor is te beschadigd om te starten.",
+  "fuel_empty": "Brandstof op."
 }

@@ -92,5 +92,10 @@
   "financed": "融資額",
   "interest": "利息",
   "out_label": "外出中",
-  "paid_label": "支払済み"
+  "paid_label": "支払済み",
+  "key_engine": "エンジンのオン/オフ",
+  "engine_on": "エンジンを始動しました。",
+  "engine_off": "エンジンを停止しました。",
+  "engine_broken": "エンジンの損傷が大きく始動できません。",
+  "fuel_empty": "燃料切れです。"
 }

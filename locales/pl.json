@@ -92,5 +92,10 @@
   "financed": "Sfinansowano",
   "interest": "Odsetki",
   "out_label": "Wydane",
-  "paid_label": "Zapłacono"
+  "paid_label": "Zapłacono",
+  "key_engine": "Silnik włącz/wyłącz",
+  "engine_on": "Silnik uruchomiony.",
+  "engine_off": "Silnik wyłączony.",
+  "engine_broken": "Silnik jest zbyt uszkodzony, by go uruchomić.",
+  "fuel_empty": "Brak paliwa."
 }

@@ -92,5 +92,10 @@
   "financed": "Financiado",
   "interest": "Juros",
   "out_label": "Fora",
-  "paid_label": "Pagas"
+  "paid_label": "Pagas",
+  "key_engine": "Ligar ou desligar o motor",
+  "engine_on": "Motor ligado.",
+  "engine_off": "Motor desligado.",
+  "engine_broken": "O motor está muito danificado para ligar.",
+  "fuel_empty": "Sem combustível."
 }

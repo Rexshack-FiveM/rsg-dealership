@@ -86,6 +86,10 @@ Config.Vehicles = {
 -- Locking. Only the owner can lock or unlock their car (press the key or use /lock next to it).
 Config.Lock = { Key = 'L', Distance = 8.0, Cooldown = 800 }
 
+-- Engine. The engine does not start by itself when you get in: press the key (or use /engine) as the driver.
+-- Set AutoStart = true for the normal game behaviour (the key then just turns it off and on).
+Config.Engine = { Enabled = true, Key = 'G', AutoStart = false, StopOnExit = true }
+
 -- Fuel is 0-100 and is used while the engine runs (a little at idle, more with speed). An empty car will not run.
 -- Refuel by stopping at a station and holding E. Price is per fuel unit (full tank = 100 x PricePerUnit) and goes through rsg-economy.
 Config.Fuel = {

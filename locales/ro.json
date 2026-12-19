@@ -92,5 +92,10 @@
   "financed": "Finanțat",
   "interest": "Dobândă",
   "out_label": "Afară",
-  "paid_label": "Plătite"
+  "paid_label": "Plătite",
+  "key_engine": "Pornește sau oprește motorul",
+  "engine_on": "Motor pornit.",
+  "engine_off": "Motor oprit.",
+  "engine_broken": "Motorul este prea deteriorat pentru a porni.",
+  "fuel_empty": "Fără combustibil."
 }

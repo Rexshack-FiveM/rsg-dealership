@@ -25,6 +25,11 @@ local function dealerAt(src)
     end
 end
 
+local function imageFor(e)
+    if e.image then return e.image end
+    if type(Config.ImageUrl) == 'string' and Config.ImageUrl ~= '' then return (Config.ImageUrl:gsub('{model}', e.model)) end
+end
+
 local function ready(src)
     local now = GetGameTimer()
     if stamps[src] and now - stamps[src] < Config.Cooldown then return false end
@@ -77,7 +82,7 @@ local function mine(cid)
         if out_ and Dealer.snapshot then fuel, eng, body, tank = Dealer.snapshot(r.id) end
         fuel, eng, body, tank = tonumber(fuel) or 50, tonumber(eng) or 1000, tonumber(body) or 1000, tonumber(tank) or 1000
         local locked = out_ and Entity(spawned[r.id]).state.rsg_locked or false
-        out[#out + 1] = { id = r.id, model = r.model, label = e and e.label or r.model, plate = r.plate, status = r.status, instalment = r.instalment, left = left,
+        out[#out + 1] = { id = r.id, model = r.model, label = e and e.label or r.model, plate = r.plate, status = r.status, instalment = r.instalment, left = left, terms = r.terms, paid = r.paid,
             balance = r.status == 'financed' and left * r.instalment or 0, missed = r.missed, nextIn = r.status == 'financed' and (r.next_due - now) or nil, out = out_,
             fuel = math.floor(fuel + 0.5), health = math.floor((eng + body + tank) / 30 + 0.5), repair = (not out_) and Dealer.repairCost(eng, body, tank) or 0, locked = locked and true or false }
     end
@@ -92,7 +97,7 @@ local function state(src)
     local list = {}
     for _, e in ipairs(Config.Vehicles) do
         local have = stock[e.model] or 0
-        list[#list + 1] = { model = e.model, label = e.label, class = e.class, price = Dealer.retail(e.model), stock = have, max = e.max, eta = Dealer.eta(e.model) }
+        list[#list + 1] = { model = e.model, label = e.label, class = e.class, image = imageFor(e), price = Dealer.retail(e.model), stock = have, max = e.max, eta = Dealer.eta(e.model) }
     end
     local count = MySQL.scalar.await("SELECT COUNT(*) FROM rsg_dealership_vehicles WHERE citizenid = ? AND status = 'financed'", { d.citizenid }) or 0
     return { ok = true, dealer = dealer.label, cash = d.money.cash or 0, bank = d.money.bank or 0, vehicles = list, mine = mine(d.citizenid),

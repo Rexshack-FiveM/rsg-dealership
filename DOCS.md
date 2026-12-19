@@ -26,6 +26,10 @@ Stock only grows when a shipment arrives (checked every 30 s). Every `CheckMinut
 ## Collecting
 The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. If a collected car is lost (wrecked, left behind, restart), collecting again costs `ReplaceFee`. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
 
+## Pictures and preview
+- `Config.ImageUrl` (default `https://docs-backend.fivem.net/vehicles/{model}.webp`, the FiveM docs thumbnails; players need internet access to see them) or a per-vehicle `image`. For your own pictures use `nui://rsg-dealership/html/img/{model}.webp` and put the files in `html/img/`. A missing picture is hidden.
+- Preview: the Preview button spawns a client-only, frozen, non-colliding copy of the car at the dealership's `preview` spot (default: the delivery bay) and orbits a camera around it. It is removed when you go back, close the showroom or the resource stops. Nothing is created on the server. Set `preview = vector4(...)` on the dealership to a clear floor spot.
+
 ## Locking, fuel and damage
 - `Config.Lock`: `Key`, `Distance`, `Cooldown`. The server checks the car is one of the player's own (not the state bag) and within range, then sets `SetVehicleDoorsLocked` and the `rsg_locked` state bag. A collected car starts unlocked. Export `HasKey(src, plate)`.
 - `Config.Fuel`: `Idle`, `PerSpeed`, `PricePerUnit`, `Step`, `Stations`. Fuel (0-100) is the `rsg_fuel` state bag, used by the driver's game; refuelling is a server callback that checks station and car distance and charges the player (reason `service:fuel`, with rsg-economy sales tax). Client exports `GetFuel(veh)` and `SetFuel(veh, value)`. Only collected dealership cars use fuel.

@@ -9,8 +9,11 @@ CreateThread(function()
     end
 end)
 
+function DealerIsOpen() return isOpen end
+
 local function close()
     if not isOpen then return end
+    if StopPreview then StopPreview() end
     isOpen = false
     SetNuiFocusKeepInput(false)
     SetNuiFocus(false, false)

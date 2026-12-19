@@ -3,10 +3,12 @@
 Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought on **hire purchase** (deposit plus instalments) or paid in full, stock is **limited**, and the dealership has to **import** cars to restock.
 
 ## Features
+- Redesigned NUI: search, class filter, sort and in-stock toggle in the showroom; finance dialog with deposit and term chips and a live cost breakdown; "My cars" cards with plate, payment progress, fuel and condition bars and balance tiles.
 - Showroom NUI at the dealership (marker + E): price, stock, and the arrival time of the next shipment.
 - Hire purchase: choose a deposit (10-50%, or pay in full) and a term (4, 8 or 12 instalments with 6-18% interest). Instalments are taken from the bank every 24 hours while you are online.
 - Miss 3 in a row and the car is repossessed and goes back into stock; what you paid is kept.
 - Pay an instalment early, or settle the agreement with half the remaining interest waived.
+- Car pictures (FiveM docs thumbnails by default, or your own files) and a 3D preview: a Preview button shows the car on a display spot with an orbit camera (drag to rotate, scroll to zoom).
 - Limited stock. The price rises as the last cars sell.
 - Imports: an automatic agent orders cars that sell well and run low, paid from the dealership funds (sales fill the funds). Shipments take time and can be held up. Staff can order imports and change the funds.
 - Lock and unlock your car with L (or `/lock`) beside it. Only the owner can.

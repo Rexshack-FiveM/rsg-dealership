@@ -41,6 +41,11 @@ const act = async (name, body, okMsg) => {
   if (!r.ok) { toast(t(r.err || 'err_generic'), true); return false; }
   if (okMsg) toast(okMsg);
   if (r.vehicles) S = r; else if (r.stock && r.shipments) A = r;
+  else if (name !== 'admin' && name !== 'adminImport' && name !== 'adminFunds') {
+    // the server only answered ok (a purchase, for example): fetch the new state so My cars and the balance are current
+    const fresh = await post('state');
+    if (fresh && fresh.ok && fresh.vehicles) S = fresh;
+  }
   render(); return true;
 };
 const modal = (title, sub, body, buttons) => {

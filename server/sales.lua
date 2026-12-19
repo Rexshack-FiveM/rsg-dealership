@@ -1,0 +1,316 @@
+-- Buying (in full or on hire purchase), instalments, repossession and collecting cars.
+local core = exports['rsg-core']
+local catalogue, stock, fail = Dealer.catalogue, Dealer.stock, Dealer.fail
+local HP = Config.HirePurchase
+local stamps, busy = {}, {} -- per src. Cleared on drop: Enhanced reuses server IDs.
+local spawned, owners = Dealer.spawned, Dealer.owners
+
+local validDeposit = {}
+for _, p in ipairs(HP.Deposits) do validDeposit[p] = true end
+
+local function ctx(src)
+    local d = core:GetPlayerData(src)
+    if not d then return nil, 'err_generic' end
+    if d.metadata and d.metadata.dead then return nil, 'err_dead' end
+    return d
+end
+
+-- The dealership the player is standing at (from the server-side position).
+local function dealerAt(src)
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return nil end
+    local c = GetEntityCoords(ped)
+    for _, dealer in ipairs(Config.Dealerships) do
+        if #(c - dealer.coords) <= Config.InteractDistance + 3.0 then return dealer end
+    end
+end
+
+local function ready(src)
+    local now = GetGameTimer()
+    if stamps[src] and now - stamps[src] < Config.Cooldown then return false end
+    stamps[src] = now
+    return true
+end
+
+local function takeMoney(src, amount, reason, accounts)
+    local d = core:GetPlayerData(src)
+    if not d then return nil end
+    for _, acc in ipairs(accounts) do
+        if (d.money[acc] or 0) >= amount and core:RemoveMoney(src, acc, amount, reason) then return acc end
+    end
+end
+
+-- deposit, instalments and what the whole deal costs. pct 100 is paying in full.
+local function quote(price, pct, termIdx)
+    if pct >= 100 then return { deposit = price, financed = 0, n = 0, instalment = 0, total = price } end
+    local t = HP.Terms[termIdx]
+    if not t then return nil end
+    local deposit = math.ceil(price * pct / 100)
+    local financed = price - deposit
+    local inst = math.ceil(math.ceil(financed * (1 + t.rate / 100)) / t.n)
+    return { deposit = deposit, financed = financed, n = t.n, rate = t.rate, instalment = inst, total = deposit + inst * t.n }
+end
+
+local function newPlate()
+    local chars, out = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789', ''
+    for _ = 1, 8 do
+        local n = math.random(#chars)
+        out = out .. chars:sub(n, n)
+    end
+    return out
+end
+
+local function payTax(amount)
+    local tax = tonumber(Economy.Collect(amount, 'sales tax: dealership')) or 0
+    Dealer.addFunds(amount - tax)
+end
+
+---------------------------------------------------------------- the screen
+local function mine(cid)
+    local rows = MySQL.query.await("SELECT id, model, plate, price, deposit, financed, instalment, terms, paid, missed, next_due, status, fuel, engine, body, tank FROM rsg_dealership_vehicles WHERE citizenid = ? AND status <> 'repossessed' ORDER BY id", { cid }) or {}
+    local now, out = os.time(), {}
+    for _, r in ipairs(rows) do
+        local e = catalogue[r.model]
+        local left = r.terms - r.paid
+        local out_ = spawned[r.id] and DoesEntityExist(spawned[r.id]) or false
+        local fuel, eng, body, tank = r.fuel, r.engine, r.body, r.tank
+        if out_ and Dealer.snapshot then fuel, eng, body, tank = Dealer.snapshot(r.id) end
+        fuel, eng, body, tank = tonumber(fuel) or 50, tonumber(eng) or 1000, tonumber(body) or 1000, tonumber(tank) or 1000
+        local locked = out_ and Entity(spawned[r.id]).state.rsg_locked or false
+        out[#out + 1] = { id = r.id, model = r.model, label = e and e.label or r.model, plate = r.plate, status = r.status, instalment = r.instalment, left = left,
+            balance = r.status == 'financed' and left * r.instalment or 0, missed = r.missed, nextIn = r.status == 'financed' and (r.next_due - now) or nil, out = out_,
+            fuel = math.floor(fuel + 0.5), health = math.floor((eng + body + tank) / 30 + 0.5), repair = (not out_) and Dealer.repairCost(eng, body, tank) or 0, locked = locked and true or false }
+    end
+    return out
+end
+
+local function state(src)
+    local d, err = ctx(src)
+    if not d then return fail(err) end
+    local dealer = dealerAt(src)
+    if not dealer then return fail('err_far') end
+    local list = {}
+    for _, e in ipairs(Config.Vehicles) do
+        local have = stock[e.model] or 0
+        list[#list + 1] = { model = e.model, label = e.label, class = e.class, price = Dealer.retail(e.model), stock = have, max = e.max, eta = Dealer.eta(e.model) }
+    end
+    local count = MySQL.scalar.await("SELECT COUNT(*) FROM rsg_dealership_vehicles WHERE citizenid = ? AND status = 'financed'", { d.citizenid }) or 0
+    return { ok = true, dealer = dealer.label, cash = d.money.cash or 0, bank = d.money.bank or 0, vehicles = list, mine = mine(d.citizenid),
+        deposits = HP.Deposits, terms = HP.Terms, agreements = count, maxAgreements = HP.MaxAgreements, maxMissed = HP.MaxMissed, hours = HP.IntervalHours,
+        admin = IsPlayerAceAllowed(src, Config.Ace) }
+end
+Callback.register('state', state)
+
+---------------------------------------------------------------- buying
+Callback.register('buy', function(src, model, pct, termIdx)
+    if busy[src] then return fail('err_busy') end
+    busy[src] = true
+    local ok, res = pcall(function()
+        local d, err = ctx(src)
+        if not d then return fail(err) end
+        if not dealerAt(src) then return fail('err_far') end
+        local e = type(model) == 'string' and catalogue[model]
+        if not e then return fail('err_model') end
+        pct, termIdx = math.tointeger(pct), math.tointeger(termIdx)
+        if not pct or not validDeposit[pct] then return fail('err_value') end
+        if not ready(src) then return fail('err_busy') end
+        if (stock[model] or 0) < 1 then return fail('err_stock') end
+        if pct < 100 then
+            local n = MySQL.scalar.await("SELECT COUNT(*) FROM rsg_dealership_vehicles WHERE citizenid = ? AND status = 'financed'", { d.citizenid }) or 0
+            if n >= HP.MaxAgreements then return fail('err_limit') end
+        end
+        local q = quote(Dealer.retail(model), pct, termIdx)
+        if not q then return fail('err_value') end
+        if (stock[model] or 0) < 1 then return fail('err_stock') end -- the check above may have waited for the database
+        if not takeMoney(src, q.deposit, 'shop:dealership', Config.PayDepositFrom) then return fail('err_funds') end
+        Dealer.setStock(model, stock[model] - 1)
+
+        local now, id, plate = os.time(), nil, nil
+        local full = pct >= 100
+        for _ = 1, 6 do
+            plate = newPlate()
+            local inserted, rowId = pcall(MySQL.insert.await, 'INSERT INTO rsg_dealership_vehicles (citizenid, model, plate, price, deposit, financed, instalment, terms, paid, missed, next_due, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?)',
+                { d.citizenid, model, plate, q.total, q.deposit, q.financed, q.instalment, q.n, full and 0 or now + HP.IntervalHours * 3600, full and 'owned' or 'financed', now })
+            if inserted and rowId then id = rowId break end
+        end
+        if not id then
+            core:AddMoney(src, 'cash', q.deposit, 'refund:dealership')
+            Dealer.setStock(model, stock[model] + 1)
+            return fail('err_generic')
+        end
+        payTax(q.deposit)
+        Economy.Demand('veh:' .. model, 1)
+        Dealer.notify(src, 'bought', e.label, plate)
+        Dealer.log('sale', 'sale', src, full and 'Car sold' or 'Car sold on hire purchase', q.total >= Config.LogAlert and 'alert' or 'success', {
+            { name = 'Car', value = e.label }, { name = 'Plate', value = plate }, { name = 'Deposit', value = '$' .. q.deposit },
+            { name = 'Instalments', value = full and 'paid in full' or ('%d x $%d'):format(q.n, q.instalment) }, { name = 'Total', value = '$' .. q.total } })
+        return { ok = true, plate = plate }
+    end)
+    busy[src] = nil
+    if not ok then
+        print(('[rsg-dealership] buy failed: %s'):format(tostring(res)))
+        return fail('err_generic')
+    end
+    return res
+end)
+
+---------------------------------------------------------------- hire purchase
+local function row(src, id)
+    local d = core:GetPlayerData(src)
+    id = math.tointeger(id)
+    if not d or not id then return nil end
+    return MySQL.single.await('SELECT * FROM rsg_dealership_vehicles WHERE id = ? AND citizenid = ?', { id, d.citizenid })
+end
+
+local function despawn(id)
+    local v = spawned[id]
+    if v and DoesEntityExist(v) then DeleteEntity(v) end
+    spawned[id], owners[id] = nil, nil
+end
+
+local function repossess(r, src)
+    MySQL.update("UPDATE rsg_dealership_vehicles SET status = 'repossessed' WHERE id = ?", { r.id })
+    despawn(r.id)
+    if catalogue[r.model] then Dealer.setStock(r.model, (stock[r.model] or 0) + 1) end
+    Dealer.notify(src, 'repossessed', catalogue[r.model] and catalogue[r.model].label or r.model, r.plate)
+    Dealer.log('payment', 'repossessed', src, 'Car repossessed', 'alert', { { name = 'Car', value = r.model }, { name = 'Plate', value = r.plate },
+        { name = 'Paid', value = ('%d of %d instalments'):format(r.paid, r.terms) } })
+end
+
+-- Takes one instalment from the bank. early: the player chose to pay now, so the next date moves on one interval.
+local function instalment(r, src, early)
+    local d = core:GetPlayerData(src)
+    local label = catalogue[r.model] and catalogue[r.model].label or r.model
+    if d and (d.money.bank or 0) >= r.instalment and core:RemoveMoney(src, 'bank', r.instalment, 'shop:dealership_instalment') then
+        payTax(r.instalment)
+        local paid, now, interval = r.paid + 1, os.time(), HP.IntervalHours * 3600
+        local done = paid >= r.terms
+        local due = done and 0 or (early and r.next_due + interval or math.max(r.next_due + interval, now + math.floor(interval / 2)))
+        MySQL.update('UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ?', { paid, due, done and 'owned' or 'financed', r.id })
+        Dealer.notify(src, done and 'paid_off' or 'instalment_paid', label, r.instalment)
+        Dealer.log('payment', 'instalment', src, done and 'Agreement paid off' or 'Instalment paid', 'info', { { name = 'Car', value = label }, { name = 'Plate', value = r.plate },
+            { name = 'Amount', value = '$' .. r.instalment }, { name = 'Paid', value = ('%d of %d'):format(paid, r.terms) } })
+        return true
+    end
+    return false, label
+end
+
+-- Instalments are taken from online owners only; the time a player is offline never counts against them.
+local function collectDue()
+    local due = MySQL.query.await("SELECT * FROM rsg_dealership_vehicles WHERE status = 'financed' AND next_due <= ?", { os.time() }) or {}
+    if #due == 0 then return end
+    local online = {}
+    for _, id in ipairs(GetPlayers()) do
+        local src = tonumber(id)
+        local d = src and core:GetPlayerData(src)
+        if d and not (d.metadata and d.metadata.dead) then online[d.citizenid] = src end
+    end
+    for _, r in ipairs(due) do
+        local src = online[r.citizenid]
+        if src then
+            local ok, label = instalment(r, src, false)
+            if not ok then
+                local missed = r.missed + 1
+                if missed >= HP.MaxMissed then
+                    repossess(r, src)
+                else
+                    MySQL.update('UPDATE rsg_dealership_vehicles SET missed = ?, next_due = ? WHERE id = ?', { missed, os.time() + HP.RetryHours * 3600, r.id })
+                    Dealer.notify(src, 'instalment_missed', label, r.instalment, missed, HP.MaxMissed)
+                    Dealer.log('payment', 'missed', src, 'Instalment missed', 'warn', { { name = 'Car', value = label }, { name = 'Plate', value = r.plate },
+                        { name = 'Missed', value = ('%d of %d'):format(missed, HP.MaxMissed) } })
+                end
+            end
+        end
+    end
+end
+
+CreateThread(function()
+    while not Dealer.ready do Wait(500) end
+    while true do
+        Wait(60000)
+        local ok, err = pcall(collectDue)
+        if not ok then print(('[rsg-dealership] instalment check failed: %s'):format(tostring(err))) end
+    end
+end)
+
+Callback.register('payNow', function(src, id)
+    local d, err = ctx(src)
+    if not d then return fail(err) end
+    if not ready(src) then return fail('err_busy') end
+    local r = row(src, id)
+    if not r or r.status ~= 'financed' then return fail('err_vehicle') end
+    if not instalment(r, src, true) then return fail('err_funds') end
+    return state(src)
+end)
+
+Callback.register('settle', function(src, id)
+    local d, err = ctx(src)
+    if not d then return fail(err) end
+    if not ready(src) then return fail('err_busy') end
+    local r = row(src, id)
+    if not r or r.status ~= 'financed' then return fail('err_vehicle') end
+    local left = r.terms - r.paid
+    local interest = math.max(0, left * r.instalment - math.ceil(r.financed * left / r.terms))
+    local amount = left * r.instalment - math.floor(interest * HP.SettleDiscount / 100)
+    if not takeMoney(src, amount, 'shop:dealership_instalment', { 'bank', 'cash' }) then return fail('err_funds') end
+    payTax(amount)
+    MySQL.update("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ?", { r.id })
+    Dealer.notify(src, 'settled', catalogue[r.model] and catalogue[r.model].label or r.model)
+    Dealer.log('payment', 'settled', src, 'Agreement settled early', 'info', { { name = 'Car', value = r.model }, { name = 'Plate', value = r.plate }, { name = 'Paid', value = '$' .. amount } })
+    return state(src)
+end)
+
+---------------------------------------------------------------- collecting
+Callback.register('collect', function(src, id)
+    local d, err = ctx(src)
+    if not d then return fail(err) end
+    local dealer = dealerAt(src)
+    if not dealer then return fail('err_far') end
+    if not ready(src) then return fail('err_busy') end
+    local r = row(src, id)
+    local e = r and catalogue[r.model]
+    if not r or not e or r.status == 'repossessed' then return fail('err_vehicle') end
+    local old, fee = spawned[r.id], 0
+    if old and DoesEntityExist(old) then return fail('err_out') end
+    if old then -- collected before and lost (wrecked or left behind): a replacement costs a fee
+        fee = Config.Collect.ReplaceFee
+        if fee > 0 and not takeMoney(src, fee, 'shop:dealership', Config.PayDepositFrom) then return fail('err_funds') end
+        if fee > 0 then payTax(fee) end
+    end
+    local bay = dealer.bay
+    local veh = CreateVehicleServerSetter(GetHashKey(r.model), e.type or 'automobile', bay.x, bay.y, bay.z, bay.w)
+    local tries = 0
+    while (not veh or veh == 0 or not DoesEntityExist(veh)) and tries < 40 do Wait(50) tries = tries + 1 end
+    if not veh or veh == 0 or not DoesEntityExist(veh) then
+        if fee > 0 then core:AddMoney(src, 'cash', fee, 'refund:dealership') end
+        return fail('err_generic')
+    end
+    SetVehicleNumberPlateText(veh, r.plate)
+    Entity(veh).state:set('rsg_owner', d.citizenid, true)
+    spawned[r.id], owners[r.id] = veh, d.citizenid
+    Dealer.prepare(veh, r, src)
+    Dealer.notify(src, fee > 0 and 'collected_fee' or 'collected', e.label, fee > 0 and fee or r.plate, r.plate)
+    return state(src)
+end)
+
+Callback.register('returnCar', function(src, id)
+    local d, err = ctx(src)
+    if not d then return fail(err) end
+    local dealer = dealerAt(src)
+    if not dealer then return fail('err_far') end
+    local r = row(src, id)
+    local v = r and spawned[r.id]
+    if not v or not DoesEntityExist(v) then return fail('err_vehicle') end
+    local c, b = GetEntityCoords(v), dealer.bay
+    if #(c - vector3(b.x, b.y, b.z)) > Config.Collect.ReturnDistance then return fail('err_near') end
+    Dealer.save(r.id, true)
+    despawn(r.id)
+    Dealer.notify(src, 'returned')
+    return state(src)
+end)
+
+AddEventHandler('playerDropped', function() stamps[source], busy[source] = nil, nil end)
+AddEventHandler('rsg-core:server:playerUnloaded', function(src) stamps[src], busy[src] = nil, nil end)
+
+-- shared with vehicles.lua
+Dealer.dealerAt, Dealer.row, Dealer.ctx, Dealer.takeMoney, Dealer.payTax, Dealer.ready_, Dealer.state = dealerAt, row, ctx, takeMoney, payTax, ready, state

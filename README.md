@@ -1,0 +1,34 @@
+# rsg-dealership
+
+Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought on **hire purchase** (deposit plus instalments) or paid in full, stock is **limited**, and the dealership has to **import** cars to restock.
+
+## Features
+- Showroom NUI at the dealership (marker + E): price, stock, and the arrival time of the next shipment.
+- Hire purchase: choose a deposit (10-50%, or pay in full) and a term (4, 8 or 12 instalments with 6-18% interest). Instalments are taken from the bank every 24 hours while you are online.
+- Miss 3 in a row and the car is repossessed and goes back into stock; what you paid is kept.
+- Pay an instalment early, or settle the agreement with half the remaining interest waived.
+- Limited stock. The price rises as the last cars sell.
+- Imports: an automatic agent orders cars that sell well and run low, paid from the dealership funds (sales fill the funds). Shipments take time and can be held up. Staff can order imports and change the funds.
+- Lock and unlock your car with L (or `/lock`) beside it. Only the owner can.
+- Fuel: cars use fuel while the engine runs (more with speed) and stop when empty. Refuel at petrol stations by holding E; a gauge shows the level.
+- Damage (engine, body, petrol tank) and fuel are saved and restored on collecting, also after a server restart. Repairs are paid in the showroom.
+- Collect your car at the bay and return it to the dealership. One car out per agreement.
+- Works with rsg-economy (sales tax, price multipliers, demand) and the shared Discord log.
+
+## Install
+1. Put `rsg-dealership` in resources, after `rsg-core`, `rsg-economy` and `oxmysql`.
+2. `ensure rsg-dealership` in server.cfg.
+3. Tables are created automatically. `sql/rsg-dealership.sql` is there for a manual import.
+4. Check the showroom `coords` and the delivery `bay` in `shared/config.lua` in game.
+
+## Staff (ACE `rsg.admin`)
+- `/importcar [model] [quantity] [minutes]`: free import order.
+- `/dealerfunds [change]`: show or change the dealership funds.
+- The Imports tab in the showroom does the same.
+
+## Discord log
+Channel `dealership`. Set `set rsg_webhook_dealership "url"` in server.cfg (or the default `rsg_webhook`). Logs sales, instalments, missed instalments, repossessions, import orders and arrivals, and staff funds changes. Switches: `Config.LogSales`, `Config.LogPayments`, `Config.LogImports`, `Config.LogAlert`.
+
+Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
+
+Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store

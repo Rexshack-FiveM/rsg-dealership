@@ -18,6 +18,9 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Collect your car at the bay and return it to the dealership. One car out per agreement.
 - Works with rsg-economy (sales tax, price multipliers, demand) and the shared Discord log.
 
+## Target
+With rsg-target running, hold the target key (Left Alt), aim at the showroom spot and click "Browse cars". Without it, or with `Config.UseTarget = false`, the marker and E are used. Petrol stations still use a hold-E prompt from inside the car.
+
 ## Install
 1. Put `rsg-dealership` in resources, after `rsg-core`, `rsg-economy` and `oxmysql`.
 2. `ensure rsg-dealership` in server.cfg.

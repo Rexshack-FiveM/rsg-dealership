@@ -97,5 +97,6 @@
   "engine_on": "Motor gestartet.",
   "engine_off": "Motor aus.",
   "engine_broken": "Der Motor ist zu beschädigt zum Starten.",
-  "fuel_empty": "Kein Sprit mehr."
+  "fuel_empty": "Kein Sprit mehr.",
+  "target_open": "Autos ansehen"
 }

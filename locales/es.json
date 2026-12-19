@@ -97,5 +97,6 @@
   "engine_on": "Motor arrancado.",
   "engine_off": "Motor apagado.",
   "engine_broken": "El motor está demasiado dañado para arrancar.",
-  "fuel_empty": "Sin gasolina."
+  "fuel_empty": "Sin gasolina.",
+  "target_open": "Ver coches"
 }

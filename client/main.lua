@@ -40,13 +40,34 @@ local function open()
     end)
 end
 
+local zones = {}
+local function useTarget() return Config.UseTarget and GetResourceState('rsg-target') == 'started' end
+
+local function registerTargets()
+    if not useTarget() then return end
+    for _, id in ipairs(zones) do exports['rsg-target']:removeZone(id) end
+    zones = {}
+    for i, d in ipairs(Config.Dealerships) do
+        zones[#zones + 1] = exports['rsg-target']:addSphereZone({
+            coords = d.coords, radius = Config.TargetRadius, name = 'rsg-dealership:' .. i,
+            options = { { name = 'dealer_open', label = L('target_open'), icon = 'fa-solid fa-car', distance = Config.InteractDistance + 1.0, onSelect = function() open() end } },
+        })
+    end
+end
+AddEventHandler('onClientResourceStart', function(res) if res == 'rsg-target' then registerTargets() end end)
+CreateThread(function()
+    local t = 0
+    while GetResourceState('rsg-target') ~= 'started' and t < 100 do Wait(100) t = t + 1 end
+    registerTargets()
+end)
+
 CreateThread(function()
     while true do
         local wait, ped = 1000, PlayerPedId()
         local pos = GetEntityCoords(ped)
         for _, d in ipairs(Config.Dealerships) do
             local dist = #(pos - d.coords)
-            if dist < Config.MarkerDistance and not isOpen then
+            if dist < Config.MarkerDistance and not isOpen and not useTarget() then
                 wait = 0
                 local m = Config.Marker
                 DrawMarker(m.type, d.coords.x, d.coords.y, d.coords.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, m.size, m.size, m.size, m.r, m.g, m.b, m.a, false, true, 2, false, nil, nil, false)

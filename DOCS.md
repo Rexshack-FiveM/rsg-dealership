@@ -26,6 +26,9 @@ Stock only grows when a shipment arrives (checked every 30 s). Every `CheckMinut
 ## Collecting
 The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. If a collected car is lost (wrecked, left behind, restart), collecting again costs `ReplaceFee`. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
 
+## Target
+`Config.UseTarget` (default true) and `Config.TargetRadius`. When rsg-target is started each dealership `coords` becomes a sphere zone with a "Browse cars" option, re-registered if rsg-target restarts; the marker and E prompt are then not drawn. The server still checks position, so the target is a convenience only.
+
 ## Pictures and preview
 - `Config.ImageUrl` (default `https://docs-backend.fivem.net/vehicles/{model}.webp`, the FiveM docs thumbnails; players need internet access to see them) or a per-vehicle `image`. For your own pictures use `nui://rsg-dealership/html/img/{model}.webp` and put the files in `html/img/`. A missing picture is hidden.
 - Preview: the Preview button spawns a client-only, frozen, non-colliding copy of the car at the dealership's `preview` spot (default: the delivery bay) and orbits a camera around it. It is removed when you go back, close the showroom or the resource stops. Nothing is created on the server. Set `preview = vector4(...)` on the dealership to a clear floor spot.

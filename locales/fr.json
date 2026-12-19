@@ -97,5 +97,6 @@
   "engine_on": "Moteur démarré.",
   "engine_off": "Moteur éteint.",
   "engine_broken": "Le moteur est trop endommagé pour démarrer.",
-  "fuel_empty": "Panne d'essence."
+  "fuel_empty": "Panne d'essence.",
+  "target_open": "Voir les voitures"
 }

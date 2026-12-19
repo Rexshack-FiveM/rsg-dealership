@@ -15,6 +15,8 @@ Config.Dealerships = {
 -- have its own `image` in Config.Vehicles. A missing picture is simply hidden.
 Config.ImageUrl = 'https://docs-backend.fivem.net/vehicles/{model}.webp'
 
+Config.UseTarget = true -- use rsg-target instead of the marker and E (falls back to the marker when rsg-target is not running)
+Config.TargetRadius = 1.5
 Config.InteractDistance = 2.0
 Config.MarkerDistance = 10.0
 Config.OpenKey = 38 -- E

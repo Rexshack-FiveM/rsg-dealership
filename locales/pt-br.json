@@ -97,5 +97,6 @@
   "engine_on": "Motor ligado.",
   "engine_off": "Motor desligado.",
   "engine_broken": "O motor está muito danificado para ligar.",
-  "fuel_empty": "Sem combustível."
+  "fuel_empty": "Sem combustível.",
+  "target_open": "Ver carros"
 }

@@ -1,4 +1,4 @@
--- Locks, fuel stations and saved damage for collected cars.
+-- Locks and saved fuel and damage for collected cars. Fuel use and pumps are in rsg-fuel (state bag "fuel").
 local core = exports['rsg-core']
 local catalogue, fail = Dealer.catalogue, Dealer.fail
 local spawned, owners = Dealer.spawned, Dealer.owners
@@ -36,7 +36,7 @@ end
 function Dealer.snapshot(id)
     local v = spawned[id]
     if not v or not DoesEntityExist(v) then return nil end
-    local fuel = tonumber(Entity(v).state.rsg_fuel) or 50
+    local fuel = tonumber(Entity(v).state.fuel) or 50
     return round1(clamp(fuel, 0, 100)),
         round1(clamp(GetVehicleEngineHealth(v), Config.Damage.MinEngine, 1000)),
         round1(clamp(GetVehicleBodyHealth(v), 0, 1000)),
@@ -55,7 +55,7 @@ end
 -- Called when a car is spawned: puts the saved fuel on it and has the owner's game apply the saved damage.
 function Dealer.prepare(veh, r, src)
     local st = Entity(veh).state
-    st:set('rsg_fuel', tonumber(r.fuel) or 50, true)
+    st:set('fuel', tonumber(r.fuel) or 50, true)
     st:set('rsg_locked', false, true)
     SetVehicleDoorsLocked(veh, 1)
     lastSaved[r.id] = nil
@@ -102,34 +102,6 @@ exports('HasKey', function(src, plate)
         if owners[id] == d.citizenid and DoesEntityExist(v) and (GetVehicleNumberPlateText(v) or ''):gsub('%s+$', '') == plate then return true end
     end
     return false
-end)
-
----------------------------------------------------------------- fuel
-Callback.register('refuel', function(src, netId)
-    local F = Config.Fuel
-    if not F.Enabled then return fail('err_generic') end
-    local d = core:GetPlayerData(src)
-    if not d then return fail('err_generic') end
-    if not cooldown(src, 700) then return fail('err_busy') end
-    local ent = entityOf(netId)
-    local id = ent and idOf(ent)
-    if not id then return fail('err_vehicle') end
-    local ped = GetPlayerPed(src)
-    local p = GetEntityCoords(ped)
-    local atStation = false
-    for _, s in ipairs(F.Stations) do
-        if #(p - s) <= F.Radius + 3.0 then atStation = true break end
-    end
-    if not atStation or not near(src, ent, 10.0) then return fail('err_far') end
-    local fuel = tonumber(Entity(ent).state.rsg_fuel) or 50
-    local add = math.min(F.Step, 100 - fuel)
-    if add < 0.1 then return { ok = true, fuel = fuel, full = true } end
-    local cost = math.max(1, math.floor((tonumber(Economy.Price('service', math.ceil(add * F.PricePerUnit), 'fuel')) or math.ceil(add * F.PricePerUnit)) + 0.5))
-    if not Dealer.takeMoney(src, cost, 'service:fuel', Config.PayDepositFrom) then return fail('err_funds') end
-    Economy.Collect(cost, 'sales tax: fuel')
-    fuel = round1(math.min(100, fuel + add))
-    Entity(ent).state:set('rsg_fuel', fuel, true)
-    return { ok = true, fuel = fuel, full = fuel >= 99.9 }
 end)
 
 ---------------------------------------------------------------- repairs (at the dealership, car returned)

@@ -92,23 +92,9 @@ Config.Lock = { Key = 'L', Distance = 8.0, Cooldown = 800 }
 -- Set AutoStart = true for the normal game behaviour (the key then just turns it off and on).
 Config.Engine = { Enabled = true, Key = 'G', AutoStart = false, StopOnExit = true }
 
--- Fuel is 0-100 and is used while the engine runs (a little at idle, more with speed). An empty car will not run.
--- Refuel by stopping at a station and holding E. Price is per fuel unit (full tank = 100 x PricePerUnit) and goes through rsg-economy.
-Config.Fuel = {
-    Enabled = true,
-    Idle = 0.004,          -- units per second at idle
-    PerSpeed = 0.0016,     -- extra units per second for each m/s of speed (30 m/s is about 108 km/h)
-    LowWarning = 10,
-    PricePerUnit = 3,
-    Step = 5,              -- units added per second while holding E
-    Radius = 5.0,
-    ShowGauge = true,
-    Blip = { sprite = 361, colour = 1, scale = 0.7 },
-    Stations = { -- check these in game and add more
-        vector3(265.6, -1261.3, 29.3), vector3(-724.6, -935.2, 19.2), vector3(-70.2, -1761.8, 29.5),
-        vector3(49.4, 2778.8, 58.0), vector3(2681.0, 3263.0, 55.2), vector3(-2096.2, -320.3, 13.2),
-    },
-}
+-- Fuel use, pumps and the petrol can are in rsg-fuel (start it before this resource). Here: the fuel level (0-100) is saved with the car,
+-- an empty car cannot be started, and ShowGauge shows the "Locked" / "Engine off" text while driving.
+Config.Fuel = { Enabled = true, ShowGauge = true }
 
 -- Damage is saved to the database every Interval seconds, when a car is returned and when the resource stops, and is
 -- restored when the car is collected (also after a server restart). Wrecks are kept at MinEngine so they can be repaired.

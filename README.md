@@ -13,13 +13,13 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Imports: an automatic agent orders cars that sell well and run low, paid from the dealership funds (sales fill the funds). Shipments take time and can be held up. Staff can order imports and change the funds.
 - Lock and unlock your car with L (or `/lock`) beside it. Only the owner can.
 - Engine key: G or `/engine` starts and stops the engine (it no longer starts by itself; `Config.Engine.AutoStart = true` restores that).
-- Fuel: cars use fuel while the engine runs (more with speed) and stop when empty. Refuel at petrol stations by holding E; a gauge shows the level.
+- Fuel: handled by rsg-fuel (start it before this resource). The fuel level is saved with the car, and an empty car cannot be started.
 - Damage (engine, body, petrol tank) and fuel are saved and restored on collecting, also after a server restart. Repairs are paid in the showroom.
 - Collect your car at the bay and return it to the dealership. One car out per agreement.
 - Works with rsg-economy (sales tax, price multipliers, demand) and the shared Discord log.
 
 ## Target
-With rsg-target running, hold the target key (Left Alt), aim at the showroom spot and click "Browse cars". Without it, or with `Config.UseTarget = false`, the marker and E are used. Petrol stations still use a hold-E prompt from inside the car.
+With rsg-target running, hold the target key (Left Alt), aim at the showroom spot and click "Browse cars". Without it, or with `Config.UseTarget = false`, the marker and E are used. Refuelling is done at pumps with rsg-fuel.
 
 ## Install
 1. Put `rsg-dealership` in resources, after `rsg-core`, `rsg-economy` and `oxmysql`.

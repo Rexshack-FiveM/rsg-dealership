@@ -1,7 +1,7 @@
 # rsg-dealership - docs
 
 ## Dependencies
-rsg-core, oxmysql. Uses rsg-economy through `@rsg-core/shared/economy.lua` (works without it).
+rsg-core, oxmysql, and rsg-fuel for fuel (start it first). Uses rsg-economy through `@rsg-core/shared/economy.lua` (works without it).
 
 ## Config (`shared/config.lua`)
 - `Dealerships`: `coords` (showroom), `bay` (vector4 where cars appear), `blip`.
@@ -36,7 +36,7 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 ## Locking, fuel and damage
 - `Config.Engine`: `Key`, `AutoStart`, `StopOnExit`. As driver of one of your cars, the key / `/engine` toggles the engine; it refuses with no fuel or a destroyed engine. With `AutoStart = false` a client thread switches the engine off when you get in (only while you are the driver or the seat is empty), and `StopOnExit` switches it off when you leave. Other players' cars are not touched.
 - `Config.Lock`: `Key`, `Distance`, `Cooldown`. The server checks the car is one of the player's own (not the state bag) and within range, then sets `SetVehicleDoorsLocked` and the `rsg_locked` state bag. A collected car starts unlocked. Export `HasKey(src, plate)`.
-- `Config.Fuel`: `Idle`, `PerSpeed`, `PricePerUnit`, `Step`, `Stations`. Fuel (0-100) is the `rsg_fuel` state bag, used by the driver's game; refuelling is a server callback that checks station and car distance and charges the player (reason `service:fuel`, with rsg-economy sales tax). Client exports `GetFuel(veh)` and `SetFuel(veh, value)`. Only collected dealership cars use fuel.
+- `Config.Fuel`: `Enabled`, `ShowGauge`. Fuel use, pumps, the gauge and the petrol can are in rsg-fuel; the level (0-100) is the `fuel` state bag (ox_fuel's name), which the dealership saves with the car, restores on collecting and checks before starting the engine. `ShowGauge` shows the "Locked" / "Engine off" text. Without rsg-fuel running, cars use no fuel. Upgrading from 1.4: the `refuel` callback and the Stations and price settings were removed.
 - `Config.Damage`: engine, body and petrol tank health and the fuel are read by the server every `Interval` seconds, on return and on resource stop, and stored in `rsg_dealership_vehicles` (`fuel`, `engine`, `body`, `tank`). On collecting, fuel is set and the owner's game applies the health values. Body deformation, tyres, windows and doors are not saved. Repair (My cars tab, car returned) costs up to `RepairCost` x damage share, through rsg-economy as a service.
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
@@ -44,7 +44,7 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 `GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`.
 
 ## Callbacks
-`state`, `buy`, `payNow`, `settle`, `collect`, `returnCar`, `repair`, `lock`, `refuel`, `admin`, `adminImport`, `adminFunds`. All validate on the server (position, cooldown, stock, limits).
+`state`, `buy`, `payNow`, `settle`, `collect`, `returnCar`, `repair`, `lock`, `admin`, `adminImport`, `adminFunds`. All validate on the server (position, cooldown, stock, limits).
 
 ## Tables
 `rsg_dealership_state`, `rsg_dealership_stock`, `rsg_dealership_imports`, `rsg_dealership_vehicles`.

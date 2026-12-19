@@ -6,8 +6,8 @@ Config.Ace = 'rsg.admin'   -- staff: see the Imports tab, /importcar and /dealer
 -- Showrooms. coords: where players stand to browse. bay: where a collected car appears (check it in game: it must be
 -- clear road or pavement). Add more entries for more dealerships (they share one stock).
 Config.Dealerships = {
-    { id = 'pdm', label = 'Premium Deluxe Motorsport', coords = vector3(-56.8, -1096.6, 26.42), bay = vector4(-45.7, -1083.2, 26.7, 70.0),
-      preview = nil, -- vector4(x, y, z, heading): where the 3D preview car is shown (default: the delivery bay). Put it on a clear, loaded floor spot.
+    { id = 'pdm', label = 'Premium Deluxe Motorsport', coords = vector3(-56.8, -1096.6, 26.42), bay = vector4(-30.82, -1091.53, 26.42, 335.99),
+      preview = vector4(-45.84, -1097.06, 26.42, 66.98), -- vector4(x, y, z, heading): where the 3D preview car is shown (default: the delivery bay). Put it on a clear, loaded floor spot.
       blip = { sprite = 225, colour = 3, scale = 0.8 } },
 }
 -- Car pictures. {model} is replaced by the model name. The default is the FiveM docs thumbnail set; to use your own

@@ -30,6 +30,8 @@ local function imageFor(e)
     if type(Config.ImageUrl) == 'string' and Config.ImageUrl ~= '' then return (Config.ImageUrl:gsub('{model}', e.model)) end
 end
 
+local collecting = {} -- vehicle ids being spawned right now
+
 local function ready(src)
     local now = GetGameTimer()
     if stamps[src] and now - stamps[src] < Config.Cooldown then return false end
@@ -127,7 +129,8 @@ Callback.register('buy', function(src, model, pct, termIdx)
         local q = quote(Dealer.retail(model), pct, termIdx)
         if not q then return fail('err_value') end
         if (stock[model] or 0) < 1 then return fail('err_stock') end -- the check above may have waited for the database
-        if not takeMoney(src, q.deposit, 'shop:dealership', Config.PayDepositFrom) then return fail('err_funds') end
+        local paidFrom = takeMoney(src, q.deposit, 'shop:dealership', Config.PayDepositFrom)
+        if not paidFrom then return fail('err_funds') end
         Dealer.setStock(model, stock[model] - 1)
 
         local now, id, plate = os.time(), nil, nil
@@ -139,7 +142,7 @@ Callback.register('buy', function(src, model, pct, termIdx)
             if inserted and rowId then id = rowId break end
         end
         if not id then
-            core:AddMoney(src, 'cash', q.deposit, 'refund:dealership')
+            core:AddMoney(src, paidFrom, q.deposit, 'refund:dealership') -- back to the account it came from
             Dealer.setStock(model, stock[model] + 1)
             return fail('err_generic')
         end
@@ -172,6 +175,16 @@ local function despawn(id)
     if v and DoesEntityExist(v) then DeleteEntity(v) end
     spawned[id], owners[id] = nil, nil
 end
+
+-- A deleted character takes its agreements with it: the cars go back into stock.
+AddEventHandler('rsg-core:server:characterDeleted', function(cid)
+    local rows = MySQL.query.await('SELECT id, model, status FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) or {}
+    for _, r in ipairs(rows) do
+        despawn(r.id)
+        if r.status ~= 'repossessed' and catalogue[r.model] then Dealer.setStock(r.model, (stock[r.model] or 0) + 1) end
+    end
+    if #rows > 0 then MySQL.update('DELETE FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) end
+end)
 
 local function repossess(r, src)
     MySQL.update("UPDATE rsg_dealership_vehicles SET status = 'repossessed' WHERE id = ?", { r.id })
@@ -275,19 +288,25 @@ Callback.register('collect', function(src, id)
     local r = row(src, id)
     local e = r and catalogue[r.model]
     if not r or not e or r.status == 'repossessed' then return fail('err_vehicle') end
-    local old, fee = spawned[r.id], 0
+    if collecting[r.id] then return fail('err_busy') end -- the spawn below yields: a second request must not make a second car
+    local old, fee, feeFrom = spawned[r.id], 0, nil
     if old and DoesEntityExist(old) then return fail('err_out') end
     if old then -- collected before and lost (wrecked or left behind): a replacement costs a fee
         fee = Config.Collect.ReplaceFee
-        if fee > 0 and not takeMoney(src, fee, 'shop:dealership', Config.PayDepositFrom) then return fail('err_funds') end
-        if fee > 0 then payTax(fee) end
+        if fee > 0 then
+            feeFrom = takeMoney(src, fee, 'shop:dealership', Config.PayDepositFrom)
+            if not feeFrom then return fail('err_funds') end
+            payTax(fee)
+        end
     end
+    collecting[r.id] = true
     local bay = dealer.bay
     local veh = CreateVehicleServerSetter(GetHashKey(r.model), e.type or 'automobile', bay.x, bay.y, bay.z, bay.w)
     local tries = 0
     while (not veh or veh == 0 or not DoesEntityExist(veh)) and tries < 40 do Wait(50) tries = tries + 1 end
+    collecting[r.id] = nil
     if not veh or veh == 0 or not DoesEntityExist(veh) then
-        if fee > 0 then core:AddMoney(src, 'cash', fee, 'refund:dealership') end
+        if fee > 0 then core:AddMoney(src, feeFrom, fee, 'refund:dealership') end
         return fail('err_generic')
     end
     SetVehicleNumberPlateText(veh, r.plate)

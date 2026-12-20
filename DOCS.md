@@ -53,3 +53,9 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 Channel `dealership`; see the README.
 
 Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
+
+## Changes in 1.5.2
+- Deleting a character despawns its cars, returns unsold models to stock and removes its agreements. A car cannot be collected twice at once. Refunds go back to the account that was charged. Removed the unused locale key `instalments`.
+
+## Colour blindness
+Good and bad states use a teal and an orange (and a vermillion for solid buttons with white text) instead of green and red, so they stay apart for red-green colour blindness. State is also shown by a sign, symbol, label or position, not by colour alone.

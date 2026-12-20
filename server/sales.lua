@@ -338,3 +338,24 @@ AddEventHandler('rsg-core:server:playerUnloaded', function(src) stamps[src], bus
 
 -- shared with vehicles.lua
 Dealer.dealerAt, Dealer.row, Dealer.ctx, Dealer.takeMoney, Dealer.payTax, Dealer.ready_, Dealer.state = dealerAt, row, ctx, takeMoney, payTax, ready, state
+
+---------------------------------------------------------------- prizes
+-- exports['rsg-dealership']:GiveVehicle(src, model, reason): hands a catalogue car to a player as an owned car (no stock used, no payment).
+-- Returns the plate, or nil and an error key. Used by rsg-casino for the podium car.
+exports('GiveVehicle', function(src, model, reason)
+    local e = type(model) == 'string' and catalogue[model]
+    if not e then return nil, 'err_model' end
+    local d = core:GetPlayerData(src)
+    if not d or not d.citizenid then return nil, 'err_generic' end
+    local now, plate, id = os.time(), nil, nil
+    for _ = 1, 6 do
+        plate = newPlate()
+        local inserted, rowId = pcall(MySQL.insert.await, "INSERT INTO rsg_dealership_vehicles (citizenid, model, plate, price, deposit, financed, instalment, terms, paid, missed, next_due, status, created) VALUES (?, ?, ?, 0, 0, 0, 0, 0, 0, 0, 0, 'owned', ?)",
+            { d.citizenid, model, plate, now })
+        if inserted and rowId then id = rowId break end
+    end
+    if not id then return nil, 'err_generic' end
+    Dealer.notify(src, 'bought', e.label, plate)
+    Dealer.log('sale', 'prize', src, 'Car given as a prize', 'alert', { { name = 'Car', value = e.label }, { name = 'Plate', value = plate }, { name = 'Reason', value = tostring(reason or 'prize') } })
+    return plate
+end)

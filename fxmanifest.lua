@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-dealership'
 author 'RexShack'
-version '1.6.0'
+version '1.7.0'
 repository 'https://github.com/Rexshack-FiveM/rsg-dealership'
 description 'RSG car dealership for FiveM for GTA V Enhanced: hire purchase, limited stock and imported cars'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua' }

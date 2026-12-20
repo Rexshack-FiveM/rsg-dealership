@@ -62,3 +62,6 @@ Good and bad states use a teal and an orange (and a vermillion for solid buttons
 
 ## GiveVehicle export (1.6.0)
 `exports['rsg-dealership']:GiveVehicle(src, model, reason)` (server) gives a player a car from the catalogue as an owned car, with a new plate, no payment and no stock used. It returns the plate, or `nil` and an error key (`err_model` when the model is not in `Config.Vehicles`). It is logged to the `dealership` Discord channel at alert level. rsg-casino uses it for the Lucky Wheel's podium car; the player collects it as usual.
+
+## Phone exports (1.7.0)
+Two read-only server exports for rsg-phone: `GetCars(citizenid)` returns the character's cars (`id, model, label, plate, status, fuel, health, out, locked, balance, left, nextIn, missed` and, for a car that is out, its position `x, y`), and `GetCatalogue()` returns `{ model, label, class, price, stock }` for every model. Neither changes anything.

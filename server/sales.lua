@@ -108,6 +108,28 @@ local function state(src)
 end
 Callback.register('state', state)
 
+-- Read-only exports for other resources (rsg-phone Vehicles and Dealership apps).
+-- GetCars: the character's cars with fuel, condition, agreement balance and, for a car that is out, its position.
+exports('GetCars', function(citizenid)
+    local list = mine(tostring(citizenid))
+    for _, c in ipairs(list) do
+        local v = spawned[c.id]
+        if c.out and v and DoesEntityExist(v) then
+            local pos = GetEntityCoords(v)
+            c.x, c.y = math.floor(pos.x * 10) / 10, math.floor(pos.y * 10) / 10
+        end
+    end
+    return list
+end)
+-- GetCatalogue: every model with its current retail price and stock.
+exports('GetCatalogue', function()
+    local list = {}
+    for _, e in ipairs(Config.Vehicles) do
+        list[#list + 1] = { model = e.model, label = e.label, class = e.class, price = Dealer.retail(e.model), stock = stock[e.model] or 0 }
+    end
+    return list
+end)
+
 ---------------------------------------------------------------- buying
 Callback.register('buy', function(src, model, pct, termIdx)
     if busy[src] then return fail('err_busy') end

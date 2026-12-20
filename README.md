@@ -41,3 +41,6 @@ Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
 
 ## GiveVehicle export (1.6.0)
 `exports['rsg-dealership']:GiveVehicle(src, model, reason)` (server) gives a player a car from the catalogue as an owned car, with a new plate, no payment and no stock used. It returns the plate, or `nil` and an error key (`err_model` when the model is not in `Config.Vehicles`). It is logged to the `dealership` Discord channel at alert level. rsg-casino uses it for the Lucky Wheel's podium car; the player collects it as usual.
+
+## Phone (1.7.0)
+The rsg-phone Vehicles and Dealership apps read your cars, hire purchase balance and stock through the new read-only `GetCars` and `GetCatalogue` exports.

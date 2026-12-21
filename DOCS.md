@@ -68,3 +68,9 @@ Two read-only server exports for rsg-phone: `GetCars(citizenid)` returns the cha
 
 ## Discount coupon (1.8.0)
 The server reads the coupon: `bestCoupon(src)` looks at the slots of `Config.Coupon.Item`, takes the highest whole `percent` from 1 to `MaxPercent` (anything else is ignored) and its slot. The price is `ceil(retail * (100 - percent) / 100)`, at least $1, in `state` (shown, with `was` and `coupon` for the screen) and in `buy` (charged, deposit and instalments are worked out from it). The coupon is removed from that slot after the deposit is taken; if it cannot be removed the sale is undone and the deposit refunded, and if saving the agreement fails the coupon is given back. The client never sends a percent. Discord channel `dealership`, event `coupon`, switch `Config.LogCoupon`. New locale key `coupon_off` in all 10 languages.
+
+## Lock key (1.8.1)
+`Config.Lock.Key` defaults to `U` (was `L`). FiveM remembers a key a player has already bound, so existing players keep their old key until they rebind it in the key settings.
+
+## Notifications (1.9.0)
+Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.

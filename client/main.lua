@@ -24,7 +24,7 @@ local function open()
     if isOpen then return end
     local res = Callback.await('state')
     if not res or not res.ok then
-        exports['rsg-core']:Notify(L(res and res.err or 'err_generic'))
+        exports['rsg-core']:Notify(L(res and res.err or 'err_generic'), 'error')
         return
     end
     isOpen = true

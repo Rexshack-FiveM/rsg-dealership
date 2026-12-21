@@ -11,7 +11,7 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Car pictures (FiveM docs thumbnails by default, or your own files) and a 3D preview: a Preview button shows the car on a display spot with an orbit camera (drag to rotate, scroll to zoom).
 - Limited stock. The price rises as the last cars sell.
 - Imports: an automatic agent orders cars that sell well and run low, paid from the dealership funds (sales fill the funds). Shipments take time and can be held up. Staff can order imports and change the funds.
-- Lock and unlock your car with L (or `/lock`) beside it. Only the owner can.
+- Lock and unlock your car with U (or `/lock`) beside it. Only the owner can.
 - Engine key: G or `/engine` starts and stops the engine (it no longer starts by itself; `Config.Engine.AutoStart = true` restores that).
 - Fuel: handled by rsg-fuel (start it before this resource). The fuel level is saved with the car, and an empty car cannot be started.
 - Damage (engine, body, petrol tank) and fuel are saved and restored on collecting, also after a server restart. Repairs are paid in the showroom.
@@ -47,3 +47,9 @@ The rsg-phone Vehicles and Dealership apps read your cars, hire purchase balance
 
 ## Discount coupon (1.8.0)
 The rsg-inventory item `vehicle_discount` (metadata `percent`, given by the Lucky Wheel in rsg-casino) takes that percentage off the price of the player's next car. The best coupon held is used automatically: the screen shows the discounted price with the list price and the percentage next to it, and one coupon is used up with the purchase (full payment or hire purchase). `Config.Coupon.Item` (false turns it off) and `MaxPercent` (25) limit it; `Config.LogCoupon` logs each use to the `dealership` Discord channel. Untested in game.
+
+## 1.8.1: lock key
+The default lock key moved from L to U, because L clashed with other keys players use (chat). Players who already bound a key keep it; change it in the game key settings or with `Config.Lock.Key`.
+
+## Notifications (1.9.0)
+Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.

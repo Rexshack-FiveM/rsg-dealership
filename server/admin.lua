@@ -45,7 +45,7 @@ RegisterCommand('importcar', function(src, a)
     local model, qty, minutes = a[1], math.tointeger(tonumber(a[2] or 1)), math.tointeger(tonumber(a[3]))
     local ok = model and catalogue[model] and qty and qty >= 1 and qty <= 50 and Dealer.order(model, qty, minutes)
     local msg = ok and 'OK' or 'Usage: /importcar [model] [quantity] [minutes]'
-    if src == 0 then print('[rsg-dealership] ' .. msg) else TriggerClientEvent('rsg-core:client:notify', src, msg) end
+    if src == 0 then print('[rsg-dealership] ' .. msg) else exports['rsg-core']:Notify(src, msg, 'info') end
 end, false)
 
 RegisterCommand('dealerfunds', function(src, a)
@@ -53,5 +53,5 @@ RegisterCommand('dealerfunds', function(src, a)
     local delta = math.tointeger(tonumber(a[1]))
     if delta and delta ~= 0 and math.abs(delta) <= 10000000 then Dealer.addFunds(delta) end
     local msg = ('Dealership funds: $%d'):format(Dealer.funds())
-    if src == 0 then print('[rsg-dealership] ' .. msg) else TriggerClientEvent('rsg-core:client:notify', src, msg) end
+    if src == 0 then print('[rsg-dealership] ' .. msg) else exports['rsg-core']:Notify(src, msg, 'info') end
 end, false)

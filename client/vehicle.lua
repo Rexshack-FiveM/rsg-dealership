@@ -42,10 +42,10 @@ end
 
 RegisterCommand('lock', function()
     local veh = closestOwned()
-    if not veh or not NetworkGetEntityIsNetworked(veh) then return exports['rsg-core']:Notify(L('err_vehicle')) end
+    if not veh or not NetworkGetEntityIsNetworked(veh) then return exports['rsg-core']:Notify(L('err_vehicle'), 'error') end
     local res = Callback.await('lock', NetworkGetNetworkIdFromEntity(veh))
-    if not res or not res.ok then return exports['rsg-core']:Notify(L(res and res.err or 'err_generic')) end
-    exports['rsg-core']:Notify(L(res.locked and 'locked' or 'unlocked'))
+    if not res or not res.ok then return exports['rsg-core']:Notify(L(res and res.err or 'err_generic'), 'error') end
+    exports['rsg-core']:Notify({ description = L(res.locked and 'locked' or 'unlocked'), type = res.locked and 'success' or 'info', icon = 'lock' })
     PlaySoundFrontend(-1, res.locked and 'SELECT' or 'BACK', 'HUD_FRONTEND_DEFAULT_SOUNDSET', true)
     CreateThread(function()
         for _ = 1, 2 do SetVehicleLights(veh, 2) Wait(150) SetVehicleLights(veh, 0) Wait(150) end
@@ -86,14 +86,14 @@ RegisterCommand('engine', function()
     if GetIsVehicleEngineRunning(veh) then
         wanted = false
         SetVehicleEngineOn(veh, false, true, true)
-        return exports['rsg-core']:Notify(L('engine_off'))
+        return exports['rsg-core']:Notify({ description = L('engine_off'), type = 'warn', icon = 'car' })
     end
-    if F.Enabled and fuelOf(veh) <= 0 then return exports['rsg-core']:Notify(L('fuel_empty')) end
-    if GetVehicleEngineHealth(veh) <= 0 then return exports['rsg-core']:Notify(L('engine_broken')) end
+    if F.Enabled and fuelOf(veh) <= 0 then return exports['rsg-core']:Notify({ description = L('fuel_empty'), type = 'warn', icon = 'car' }) end
+    if GetVehicleEngineHealth(veh) <= 0 then return exports['rsg-core']:Notify({ description = L('engine_broken'), type = 'error', icon = 'car' }) end
     wanted = true
     SetVehicleUndriveable(veh, false)
     SetVehicleEngineOn(veh, true, false, true)
-    exports['rsg-core']:Notify(L('engine_on'))
+    exports['rsg-core']:Notify({ description = L('engine_on'), type = 'info', icon = 'car' })
 end, false)
 RegisterKeyMapping('engine', L('key_engine'), 'keyboard', E.Key)
 

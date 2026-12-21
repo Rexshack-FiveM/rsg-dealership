@@ -13,8 +13,17 @@ Dealer.spawned, Dealer.owners = {}, {} -- agreement id -> vehicle entity / owner
 
 function Dealer.fail(err) return { ok = false, err = err } end
 function Dealer.funds() return funds end
+-- type and icon per message key; anything not listed is a plain info
+local NOTICE = {
+    bought = { 'success', 'car' }, collected = { 'success', 'car' }, collected_fee = { 'success', 'car' }, repaired = { 'success', 'car' },
+    paid_off = { 'success', 'money' }, settled = { 'success', 'money' }, instalment_paid = { 'info', 'money' },
+    instalment_missed = { 'warn', 'money' }, repossessed = { 'error', 'car' }, returned = { 'info', 'car' },
+}
 function Dealer.notify(src, key, ...)
-    if src and GetPlayerName(src) then TriggerClientEvent('rsg-core:client:notify', src, L(key, ...)) end
+    if src and GetPlayerName(src) then
+        local n = NOTICE[key]
+        exports['rsg-core']:Notify(src, { description = L(key, ...), type = n and n[1] or 'info', icon = n and n[2] or nil })
+    end
 end
 
 -- Discord (channel "dealership"). kind picks the config switch.

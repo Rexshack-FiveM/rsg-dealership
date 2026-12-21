@@ -31,11 +31,11 @@ RegisterNUICallback('preview', function(d, cb)
     cb('ok')
     if not DealerIsOpen() or active or type(d) ~= 'table' or type(d.model) ~= 'string' or not allowed[d.model] then return end
     local hash = GetHashKey(d.model)
-    if not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return exports['rsg-core']:Notify(L('err_generic')) end
+    if not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return exports['rsg-core']:Notify(L('err_generic'), 'error') end
     RequestModel(hash)
     local t = 0
     while not HasModelLoaded(hash) and t < 100 do Wait(50) t = t + 1 end
-    if not HasModelLoaded(hash) then return exports['rsg-core']:Notify(L('err_generic')) end
+    if not HasModelLoaded(hash) then return exports['rsg-core']:Notify(L('err_generic'), 'error') end
     local p = spot()
     SetFocusPosAndVel(p.x, p.y, p.z, 0.0, 0.0, 0.0)
     veh = CreateVehicle(hash, p.x, p.y, p.z, p.w, false, false)

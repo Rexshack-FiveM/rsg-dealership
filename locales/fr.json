@@ -92,5 +92,6 @@
   "engine_off": "Moteur éteint.",
   "engine_broken": "Le moteur est trop endommagé pour démarrer.",
   "fuel_empty": "Panne d'essence.",
-  "target_open": "Voir les voitures"
+  "target_open": "Voir les voitures",
+  "coupon_off": "bon -%s%, prix catalogue"
 }

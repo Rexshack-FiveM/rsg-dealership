@@ -112,7 +112,7 @@ function card(v) {
       h('span', { class: 'stk ' + (stocked ? (low ? 'warn' : 'ok') : 'bad') }, stocked ? (low ? t('low_stock') : t('in_stock') + ' · ' + v.stock) : t('out_of_stock'))),
     h('div', { class: 'cbody' },
       h('h3', null, v.label),
-      h('div', { class: 'price' }, money(v.price)),
+      h('div', { class: 'price' }, money(v.price), v.was ? h('small', { class: 'mut' }, '  ' + t('coupon_off', S.coupon) + ' · ' + money(v.was)) : null),
       meter(100 * v.stock / Math.max(1, v.max), stocked ? (low ? 'warn' : '') : 'bad'),
       h('div', { class: 'mut small' }, ico('truck', 13), ' ', v.eta != null ? t('arriving') + ' ' + dur(v.eta) : (stocked ? v.stock + ' / ' + v.max : t('no_import')))),
     h('div', { class: 'cfoot' },

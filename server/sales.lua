@@ -67,6 +67,24 @@ local function newPlate()
     return out
 end
 
+-- The best discount coupon the player holds: percent (1 to MaxPercent) and its slot. The metadata is read on the server only.
+local function bestCoupon(src)
+    local C = Config.Coupon
+    if not C or not C.Item then return 0 end
+    local inv, best, slot = exports['rsg-inventory'], 0, nil
+    for _, s in ipairs(inv:GetSlotsWithItem(src, C.Item) or {}) do
+        local it = inv:GetSlot(src, s)
+        local p = it and it.metadata and math.tointeger(tonumber(it.metadata.percent))
+        if p and p > best and p <= C.MaxPercent then best, slot = p, s end
+    end
+    return best, slot
+end
+
+-- Price after the coupon, rounded up to a whole dollar (the screen uses the same sum).
+local function discounted(price, pct)
+    return pct > 0 and math.max(1, math.ceil(price * (100 - pct) / 100)) or price
+end
+
 local function payTax(amount)
     local tax = tonumber(Economy.Collect(amount, 'sales tax: dealership')) or 0
     Dealer.addFunds(amount - tax)
@@ -97,14 +115,16 @@ local function state(src)
     local dealer = dealerAt(src)
     if not dealer then return fail('err_far') end
     local list = {}
+    local coupon = bestCoupon(src)
     for _, e in ipairs(Config.Vehicles) do
         local have = stock[e.model] or 0
-        list[#list + 1] = { model = e.model, label = e.label, class = e.class, image = imageFor(e), price = Dealer.retail(e.model), stock = have, max = e.max, eta = Dealer.eta(e.model) }
+        local retail = Dealer.retail(e.model)
+        list[#list + 1] = { model = e.model, label = e.label, class = e.class, image = imageFor(e), price = retail and discounted(retail, coupon), was = coupon > 0 and retail or nil, stock = have, max = e.max, eta = Dealer.eta(e.model) }
     end
     local count = MySQL.scalar.await("SELECT COUNT(*) FROM rsg_dealership_vehicles WHERE citizenid = ? AND status = 'financed'", { d.citizenid }) or 0
     return { ok = true, dealer = dealer.label, cash = d.money.cash or 0, bank = d.money.bank or 0, vehicles = list, mine = mine(d.citizenid),
         deposits = HP.Deposits, terms = HP.Terms, agreements = count, maxAgreements = HP.MaxAgreements, maxMissed = HP.MaxMissed, hours = HP.IntervalHours,
-        admin = IsPlayerAceAllowed(src, Config.Ace) }
+        admin = IsPlayerAceAllowed(src, Config.Ace), coupon = coupon }
 end
 Callback.register('state', state)
 
@@ -148,12 +168,20 @@ Callback.register('buy', function(src, model, pct, termIdx)
             local n = MySQL.scalar.await("SELECT COUNT(*) FROM rsg_dealership_vehicles WHERE citizenid = ? AND status = 'financed'", { d.citizenid }) or 0
             if n >= HP.MaxAgreements then return fail('err_limit') end
         end
-        local q = quote(Dealer.retail(model), pct, termIdx)
+        local retail = Dealer.retail(model)
+        local cpct, cslot = bestCoupon(src)
+        local q = quote(discounted(retail, cpct), pct, termIdx)
         if not q then return fail('err_value') end
         if (stock[model] or 0) < 1 then return fail('err_stock') end -- the check above may have waited for the database
         local paidFrom = takeMoney(src, q.deposit, 'shop:dealership', Config.PayDepositFrom)
         if not paidFrom then return fail('err_funds') end
         Dealer.setStock(model, stock[model] - 1)
+        -- the coupon is used up with the sale; if it cannot be taken (spent in the meantime) the sale is undone and the player pays the list price
+        if cpct > 0 and exports['rsg-inventory']:RemoveItem(src, Config.Coupon.Item, 1, nil, cslot) ~= true then
+            core:AddMoney(src, paidFrom, q.deposit, 'refund:dealership')
+            Dealer.setStock(model, stock[model] + 1)
+            return fail('err_generic')
+        end
 
         local now, id, plate = os.time(), nil, nil
         local full = pct >= 100
@@ -164,6 +192,7 @@ Callback.register('buy', function(src, model, pct, termIdx)
             if inserted and rowId then id = rowId break end
         end
         if not id then
+            if cpct > 0 then exports['rsg-inventory']:AddItem(src, Config.Coupon.Item, 1, { percent = cpct }) end -- the coupon comes back
             core:AddMoney(src, paidFrom, q.deposit, 'refund:dealership') -- back to the account it came from
             Dealer.setStock(model, stock[model] + 1)
             return fail('err_generic')
@@ -171,6 +200,9 @@ Callback.register('buy', function(src, model, pct, termIdx)
         payTax(q.deposit)
         Economy.Demand('veh:' .. model, 1)
         Dealer.notify(src, 'bought', e.label, plate)
+        if cpct > 0 and Config.LogCoupon then
+            Dealer.log('coupon', 'coupon', src, 'Vehicle discount coupon used', 'info', { { name = 'Car', value = e.label }, { name = 'Discount', value = cpct .. '%' }, { name = 'List price', value = '$' .. retail } })
+        end
         Dealer.log('sale', 'sale', src, full and 'Car sold' or 'Car sold on hire purchase', q.total >= Config.LogAlert and 'alert' or 'success', {
             { name = 'Car', value = e.label }, { name = 'Plate', value = plate }, { name = 'Deposit', value = '$' .. q.deposit },
             { name = 'Instalments', value = full and 'paid in full' or ('%d x $%d'):format(q.n, q.instalment) }, { name = 'Total', value = '$' .. q.total } })
@@ -380,4 +412,15 @@ exports('GiveVehicle', function(src, model, reason)
     Dealer.notify(src, 'bought', e.label, plate)
     Dealer.log('sale', 'prize', src, 'Car given as a prize', 'alert', { { name = 'Car', value = e.label }, { name = 'Plate', value = plate }, { name = 'Reason', value = tostring(reason or 'prize') } })
     return plate
+end)
+
+-- The coupon item is created the first time the resource runs (it is also seeded by rsg-inventory's items sql).
+CreateThread(function()
+    Wait(2500)
+    local C = Config.Coupon
+    if not C or not C.Item or GetResourceState('rsg-inventory') ~= 'started' then return end
+    local ok, row = pcall(MySQL.scalar.await, 'SELECT name FROM rsg_items WHERE name = ?', { C.Item })
+    if ok and not row then
+        exports['rsg-inventory']:AddItemDefinition(C.Item, { label = 'Vehicle discount coupon', weight = 10, stack = 5, description = 'Takes a percentage off your next car at the dealership.' })
+    end
 end)

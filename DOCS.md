@@ -65,3 +65,6 @@ Good and bad states use a teal and an orange (and a vermillion for solid buttons
 
 ## Phone exports (1.7.0)
 Two read-only server exports for rsg-phone: `GetCars(citizenid)` returns the character's cars (`id, model, label, plate, status, fuel, health, out, locked, balance, left, nextIn, missed` and, for a car that is out, its position `x, y`), and `GetCatalogue()` returns `{ model, label, class, price, stock }` for every model. Neither changes anything.
+
+## Discount coupon (1.8.0)
+The server reads the coupon: `bestCoupon(src)` looks at the slots of `Config.Coupon.Item`, takes the highest whole `percent` from 1 to `MaxPercent` (anything else is ignored) and its slot. The price is `ceil(retail * (100 - percent) / 100)`, at least $1, in `state` (shown, with `was` and `coupon` for the screen) and in `buy` (charged, deposit and instalments are worked out from it). The coupon is removed from that slot after the deposit is taken; if it cannot be removed the sale is undone and the deposit refunded, and if saving the agreement fails the coupon is given back. The client never sends a percent. Discord channel `dealership`, event `coupon`, switch `Config.LogCoupon`. New locale key `coupon_off` in all 10 languages.

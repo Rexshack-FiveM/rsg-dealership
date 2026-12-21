@@ -92,5 +92,6 @@
   "engine_off": "Silnik wyłączony.",
   "engine_broken": "Silnik jest zbyt uszkodzony, by go uruchomić.",
   "fuel_empty": "Brak paliwa.",
-  "target_open": "Przeglądaj auta"
+  "target_open": "Przeglądaj auta",
+  "coupon_off": "kupon -%s%, cena katalogowa"
 }

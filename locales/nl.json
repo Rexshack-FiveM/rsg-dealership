@@ -92,5 +92,6 @@
   "engine_off": "Motor uit.",
   "engine_broken": "De motor is te beschadigd om te starten.",
   "fuel_empty": "Brandstof op.",
-  "target_open": "Auto's bekijken"
+  "target_open": "Auto's bekijken",
+  "coupon_off": "-%s% bon, lijstprijs"
 }

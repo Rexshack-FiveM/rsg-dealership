@@ -92,5 +92,6 @@
   "engine_off": "Motor aus.",
   "engine_broken": "Der Motor ist zu beschädigt zum Starten.",
   "fuel_empty": "Kein Sprit mehr.",
-  "target_open": "Autos ansehen"
+  "target_open": "Autos ansehen",
+  "coupon_off": "-%s% Gutschein, Listenpreis"
 }

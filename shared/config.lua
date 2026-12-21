@@ -37,6 +37,11 @@ Config.HirePurchase = {
 }
 
 Config.PayDepositFrom = { 'cash', 'bank' }
+-- Discount coupon (rsg-inventory item, metadata percent): the best coupon a player holds takes that percent off the price of their next car,
+-- then it is used up. The Lucky Wheel in rsg-casino gives them. Item = false turns it off. MaxPercent caps what any coupon can give.
+Config.Coupon = { Item = 'vehicle_discount', MaxPercent = 25 }
+Config.LogCoupon = true       -- log every coupon that is used
+
 Config.Cooldown = 2000 -- ms between purchases and payments per player
 
 -- Stock and imports. The dealership only has what it has imported. Every CheckMinutes the import agent orders

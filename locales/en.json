@@ -92,5 +92,6 @@
   "engine_off": "Engine off.",
   "engine_broken": "The engine is too damaged to start.",
   "fuel_empty": "Out of fuel.",
-  "target_open": "Browse cars"
+  "target_open": "Browse cars",
+  "coupon_off": "-%s% coupon, list price"
 }

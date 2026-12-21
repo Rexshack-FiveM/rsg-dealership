@@ -92,5 +92,6 @@
   "engine_off": "エンジンを停止しました。",
   "engine_broken": "エンジンの損傷が大きく始動できません。",
   "fuel_empty": "燃料切れです。",
-  "target_open": "車を見る"
+  "target_open": "車を見る",
+  "coupon_off": "-%s%クーポン、定価"
 }

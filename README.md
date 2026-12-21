@@ -44,3 +44,6 @@ Support: https://buymeacoffee.com/rexshack | https://rexshack.tebex.store
 
 ## Phone (1.7.0)
 The rsg-phone Vehicles and Dealership apps read your cars, hire purchase balance and stock through the new read-only `GetCars` and `GetCatalogue` exports.
+
+## Discount coupon (1.8.0)
+The rsg-inventory item `vehicle_discount` (metadata `percent`, given by the Lucky Wheel in rsg-casino) takes that percentage off the price of the player's next car. The best coupon held is used automatically: the screen shows the discounted price with the list price and the percentage next to it, and one coupon is used up with the purchase (full payment or hire purchase). `Config.Coupon.Item` (false turns it off) and `MaxPercent` (25) limit it; `Config.LogCoupon` logs each use to the `dealership` Discord channel. Untested in game.

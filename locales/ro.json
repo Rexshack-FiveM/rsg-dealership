@@ -92,5 +92,6 @@
   "engine_off": "Motor oprit.",
   "engine_broken": "Motorul este prea deteriorat pentru a porni.",
   "fuel_empty": "Fără combustibil.",
-  "target_open": "Vezi mașinile"
+  "target_open": "Vezi mașinile",
+  "coupon_off": "cupon -%s%, preț de listă"
 }

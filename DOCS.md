@@ -86,3 +86,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - Closing the showroom while a preview car loads no longer leaves the camera on it, and a double click no longer makes two cars.
 - The garage list shows the new condition right after a repair or a return.
 - The engine check runs four times a second instead of every frame once the engine was started.
+
+## Keys and pages
+Key bindings do nothing while another script's page is open, so typing there no longer sets them off. The lock and engine buttons on the rsg-hud vehicle panel still work (rsg-hud 1.2.2 or newer).

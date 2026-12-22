@@ -40,7 +40,14 @@ local function closestOwned()
     return best
 end
 
+-- True while another script's page has the mouse, so that typing there does not lock the car or stop the engine.
+-- The vehicle panel of rsg-hud has buttons for both and is let through.
+local function pageOpen()
+    return IsNuiFocused() and not (GetResourceState('rsg-hud') == 'started' and exports['rsg-hud']:IsPanelOpen())
+end
+
 RegisterCommand('lock', function()
+    if pageOpen() then return end
     local veh = closestOwned()
     if not veh or not NetworkGetEntityIsNetworked(veh) then return exports['rsg-core']:Notify(L('err_vehicle'), 'error') end
     local res = Callback.await('lock', NetworkGetNetworkIdFromEntity(veh))
@@ -79,7 +86,7 @@ local E = Config.Engine
 local wanted = false
 
 RegisterCommand('engine', function()
-    if not E.Enabled then return end
+    if not E.Enabled or pageOpen() then return end
     local ped = PlayerPedId()
     local veh = GetVehiclePedIsIn(ped, false)
     if not owned(veh) or GetPedInVehicleSeat(veh, -1) ~= ped then return end

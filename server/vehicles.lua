@@ -55,7 +55,10 @@ end
 -- Called when a car is spawned: puts the saved fuel on it and has the owner's game apply the saved damage.
 function Dealer.prepare(veh, r, src)
     local st = Entity(veh).state
-    st:set('fuel', tonumber(r.fuel) or 50, true)
+    local fuel = tonumber(r.fuel) or 50
+    -- Through rsg-fuel when it runs, so its tamper check knows the value came from the server.
+    if GetResourceState('rsg-fuel') == 'started' then exports['rsg-fuel']:SetFuel(veh, fuel)
+    else st:set('fuel', fuel, true) end
     st:set('rsg_locked', false, true)
     SetVehicleDoorsLocked(veh, 1)
     lastSaved[r.id] = nil

@@ -74,3 +74,9 @@ The server reads the coupon: `bestCoupon(src)` looks at the slots of `Config.Cou
 
 ## Notifications (1.9.0)
 Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
+
+## 1.9.1: fixes
+
+- Saved fuel is applied through `rsg-fuel:SetFuel` when rsg-fuel is running.
+- The screen shows the new balance straight after paying an instalment or settling.
+- Restarting the resource with the showroom open no longer leaves input held by the closed screen.

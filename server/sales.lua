@@ -258,7 +258,8 @@ local function instalment(r, src, early)
         local paid, now, interval = r.paid + 1, os.time(), HP.IntervalHours * 3600
         local done = paid >= r.terms
         local due = done and 0 or (early and r.next_due + interval or math.max(r.next_due + interval, now + math.floor(interval / 2)))
-        MySQL.update('UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ?', { paid, due, done and 'owned' or 'financed', r.id })
+        -- awaited: the screen reads the agreement again right after this
+        MySQL.update.await('UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ?', { paid, due, done and 'owned' or 'financed', r.id })
         Dealer.notify(src, done and 'paid_off' or 'instalment_paid', label, r.instalment)
         Dealer.log('payment', 'instalment', src, done and 'Agreement paid off' or 'Instalment paid', 'info', { { name = 'Car', value = label }, { name = 'Plate', value = r.plate },
             { name = 'Amount', value = '$' .. r.instalment }, { name = 'Paid', value = ('%d of %d'):format(paid, r.terms) } })
@@ -326,7 +327,7 @@ Callback.register('settle', function(src, id)
     local amount = left * r.instalment - math.floor(interest * HP.SettleDiscount / 100)
     if not takeMoney(src, amount, 'shop:dealership_instalment', { 'bank', 'cash' }) then return fail('err_funds') end
     payTax(amount)
-    MySQL.update("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ?", { r.id })
+    MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ?", { r.id })
     Dealer.notify(src, 'settled', catalogue[r.model] and catalogue[r.model].label or r.model)
     Dealer.log('payment', 'settled', src, 'Agreement settled early', 'info', { { name = 'Car', value = r.model }, { name = 'Plate', value = r.plate }, { name = 'Paid', value = '$' .. amount } })
     return state(src)

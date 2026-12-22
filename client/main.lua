@@ -96,4 +96,4 @@ for _, name in ipairs({ 'state', 'buy', 'payNow', 'settle', 'collect', 'returnCa
     end)
 end
 
-AddEventHandler('onResourceStop', function(r) if r == GetCurrentResourceName() and isOpen then SetNuiFocus(false, false) end end)
+AddEventHandler('onResourceStop', function(r) if r == GetCurrentResourceName() and isOpen then SetNuiFocusKeepInput(false) SetNuiFocus(false, false) end end)

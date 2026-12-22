@@ -1,6 +1,5 @@
 -- Staff: view stock and shipments, order imports, change the funds. Needs ACE rsg.admin.
 local catalogue, stock, fail = Dealer.catalogue, Dealer.stock, Dealer.fail
-local core = exports['rsg-core']
 
 local function staff(src) return src == 0 or IsPlayerAceAllowed(src, Config.Ace) end
 

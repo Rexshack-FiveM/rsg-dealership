@@ -24,7 +24,7 @@ rsg-core, oxmysql, and rsg-fuel for fuel (start it first). Uses rsg-economy thro
 Stock only grows when a shipment arrives (checked every 30 s). Every `CheckMinutes` the agent scores cars by recent sales and how empty the shelf is, then orders up to `MaxOrdersPerCheck` models within the funds. Shipments are kept in `rsg_dealership_imports` and survive restarts.
 
 ## Collecting
-The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. If a collected car is lost (wrecked, left behind, restart), collecting again costs `ReplaceFee`. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
+The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. If a collected car is lost (wrecked, left behind), collecting again costs `ReplaceFee`. After a server restart it is free. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
 
 ## Target
 `Config.UseTarget` (default true) and `Config.TargetRadius`. When rsg-target is started each dealership `coords` becomes a sphere zone with a "Browse cars" option, re-registered if rsg-target restarts; the marker and E prompt are then not drawn. The server still checks position, so the target is a convenience only.
@@ -80,3 +80,9 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - Saved fuel is applied through `rsg-fuel:SetFuel` when rsg-fuel is running.
 - The screen shows the new balance straight after paying an instalment or settling.
 - Restarting the resource with the showroom open no longer leaves input held by the closed screen.
+
+## 1.9.2: fixes
+
+- Closing the showroom while a preview car loads no longer leaves the camera on it, and a double click no longer makes two cars.
+- The garage list shows the new condition right after a repair or a return.
+- The engine check runs four times a second instead of every frame once the engine was started.

@@ -63,7 +63,7 @@ Config.Import = {
 
 -- A collected car is a real vehicle. Leave it somewhere safe or bring it back to the bay and return it.
 Config.Collect = {
-    ReplaceFee = 750,       -- charged when a car that was collected is lost (wrecked, left behind, server restart) and collected again
+    ReplaceFee = 750,       -- charged when a car that was collected is lost (wrecked, left behind) and collected again; free after a server restart
     ReturnDistance = 40.0,  -- metres from the bay to return it
 }
 

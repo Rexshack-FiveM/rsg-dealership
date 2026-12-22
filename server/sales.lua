@@ -382,7 +382,7 @@ Callback.register('returnCar', function(src, id)
     if not v or not DoesEntityExist(v) then return fail('err_vehicle') end
     local c, b = GetEntityCoords(v), dealer.bay
     if #(c - vector3(b.x, b.y, b.z)) > Config.Collect.ReturnDistance then return fail('err_near') end
-    Dealer.save(r.id, true)
+    Dealer.save(r.id, true, true)
     despawn(r.id)
     Dealer.notify(src, 'returned')
     return state(src)

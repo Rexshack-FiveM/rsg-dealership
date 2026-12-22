@@ -108,8 +108,8 @@ CreateThread(function()
         if veh ~= 0 and owned(veh) then
             local drv = GetPedInVehicleSeat(veh, -1)
             if drv == 0 or drv == ped then
-                wait = 0
                 if veh ~= prev then prev, wanted = veh, false end
+                wait = wanted and 250 or 0 -- started on purpose: nothing to hold back
                 if not wanted and GetIsVehicleEngineRunning(veh) then SetVehicleEngineOn(veh, false, true, true) end
             end
         elseif prev then

@@ -59,3 +59,9 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - Saved fuel is applied through `rsg-fuel:SetFuel` when rsg-fuel is running.
 - The screen shows the new balance straight after paying an instalment or settling.
 - Restarting the resource with the showroom open no longer leaves input held by the closed screen.
+
+## 1.9.2: fixes
+
+- Closing the showroom while a preview car loads no longer leaves the camera on it, and a double click no longer makes two cars.
+- The garage list shows the new condition right after a repair or a return.
+- The engine check runs four times a second instead of every frame once the engine was started.

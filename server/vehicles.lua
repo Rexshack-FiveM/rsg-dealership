@@ -43,13 +43,15 @@ function Dealer.snapshot(id)
         round1(clamp(GetVehiclePetrolTankHealth(v), 0, 1000))
 end
 
-function Dealer.save(id, force)
+-- wait: come back only when it is saved. Not while the resource stops, which may not wait.
+function Dealer.save(id, force, wait)
     local fuel, e, b, t = Dealer.snapshot(id)
     if not fuel then return end
     local key = ('%s|%s|%s|%s'):format(fuel, e, b, t)
     if not force and lastSaved[id] == key then return end
     lastSaved[id] = key
-    MySQL.update('UPDATE rsg_dealership_vehicles SET fuel = ?, engine = ?, body = ?, tank = ? WHERE id = ?', { fuel, e, b, t, id })
+    local update = wait and MySQL.update.await or MySQL.update
+    update('UPDATE rsg_dealership_vehicles SET fuel = ?, engine = ?, body = ?, tank = ? WHERE id = ?', { fuel, e, b, t, id })
 end
 
 -- Called when a car is spawned: puts the saved fuel on it and has the owner's game apply the saved damage.
@@ -122,7 +124,7 @@ Callback.register('repair', function(src, id)
     if cost <= 0 then return fail('err_nodamage') end
     if not Dealer.takeMoney(src, cost, 'service:repair', Config.PayDepositFrom) then return fail('err_funds') end
     Dealer.payTax(cost)
-    MySQL.update('UPDATE rsg_dealership_vehicles SET engine = 1000, body = 1000, tank = 1000 WHERE id = ?', { r.id })
+    MySQL.update.await('UPDATE rsg_dealership_vehicles SET engine = 1000, body = 1000, tank = 1000 WHERE id = ?', { r.id })
     Dealer.notify(src, 'repaired', e.label, cost)
     return Dealer.state(src)
 end)

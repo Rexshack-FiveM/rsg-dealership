@@ -61,7 +61,7 @@ function quote(price, pct, ti) {
   const inst = Math.ceil(Math.ceil(fin * (1 + term.rate / 100)) / term.n);
   return { deposit, financed: fin, n: term.n, rate: term.rate, instalment: inst, total: deposit + inst * term.n };
 }
-function chips(items, get, set, cur) {
+function chips(items, get, set) {
   const wrap = h('div', { class: 'chips' });
   const draw = () => wrap.replaceChildren(...items.map((it, i) => h('button', { class: 'chip' + (get() === i ? ' on' : ''), type: 'button', onclick: () => { set(i); draw(); } }, it)));
   draw(); return wrap;

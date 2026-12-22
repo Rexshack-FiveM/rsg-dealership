@@ -2,7 +2,7 @@
 local allowed = {}
 for _, v in ipairs(Config.Vehicles) do allowed[v.model] = true end
 
-local veh, cam, active = nil, nil, false
+local veh, cam, active, loading = nil, nil, false, false
 local yaw, pitch, radius, rmin, rmax, center = 0.0, 12.0, 6.0, 3.0, 12.0, vector3(0, 0, 0)
 local lastDrag = 0
 
@@ -29,12 +29,15 @@ end
 
 RegisterNUICallback('preview', function(d, cb)
     cb('ok')
-    if not DealerIsOpen() or active or type(d) ~= 'table' or type(d.model) ~= 'string' or not allowed[d.model] then return end
+    if not DealerIsOpen() or active or loading or type(d) ~= 'table' or type(d.model) ~= 'string' or not allowed[d.model] then return end
     local hash = GetHashKey(d.model)
     if not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return exports['rsg-core']:Notify(L('err_generic'), 'error') end
+    loading = true -- a second click must not make a second car
     RequestModel(hash)
     local t = 0
     while not HasModelLoaded(hash) and t < 100 do Wait(50) t = t + 1 end
+    loading = false
+    if not DealerIsOpen() then return SetModelAsNoLongerNeeded(hash) end -- closed while the car was loading
     if not HasModelLoaded(hash) then return exports['rsg-core']:Notify(L('err_generic'), 'error') end
     local p = spot()
     SetFocusPosAndVel(p.x, p.y, p.z, 0.0, 0.0, 0.0)

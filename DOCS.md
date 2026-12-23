@@ -41,7 +41,7 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
 ## Exports (server)
-`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`).
+`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId)` (saves the player's own car and puts it away; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4)` (brings a put away car of the player out at a spot; returns `true`, or `false` and an error key).
 
 ## Events (server)
 `rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. Clients cannot fire them.
@@ -100,3 +100,6 @@ Added the export `GetSpawnedCar` and the two events above, used by rsg-customs.
 
 - An instalment can no longer be taken twice when the automatic collection and the Pay button meet; the second payment is given back.
 - The sales tax on a replacement car is only paid when the car was really delivered.
+
+## 1.11.0: garages
+New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage, and can still be collected at the dealership.

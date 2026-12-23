@@ -346,6 +346,23 @@ Callback.register('settle', function(src, id)
 end)
 
 ---------------------------------------------------------------- collecting
+-- Makes the car of row r at a spot and hands it to src. Returns the vehicle, or nil. The spawn waits: collecting stops a second car.
+local function bringOut(src, cid, r, e, at)
+    if collecting[r.id] then return nil end
+    collecting[r.id] = true
+    local veh = CreateVehicleServerSetter(GetHashKey(r.model), e.type or 'automobile', at.x, at.y, at.z, at.w)
+    local tries = 0
+    while (not veh or veh == 0 or not DoesEntityExist(veh)) and tries < 40 do Wait(50) tries = tries + 1 end
+    collecting[r.id] = nil
+    if not veh or veh == 0 or not DoesEntityExist(veh) then return nil end
+    SetVehicleNumberPlateText(veh, r.plate)
+    Entity(veh).state:set('rsg_owner', cid, true)
+    spawned[r.id], owners[r.id] = veh, cid
+    Dealer.prepare(veh, r, src)
+    TriggerEvent('rsg-dealership:server:carSpawned', veh, r.plate)
+    return veh
+end
+
 Callback.register('collect', function(src, id)
     local d, err = ctx(src)
     if not d then return fail(err) end
@@ -365,22 +382,11 @@ Callback.register('collect', function(src, id)
             if not feeFrom then return fail('err_funds') end
         end
     end
-    collecting[r.id] = true
-    local bay = dealer.bay
-    local veh = CreateVehicleServerSetter(GetHashKey(r.model), e.type or 'automobile', bay.x, bay.y, bay.z, bay.w)
-    local tries = 0
-    while (not veh or veh == 0 or not DoesEntityExist(veh)) and tries < 40 do Wait(50) tries = tries + 1 end
-    collecting[r.id] = nil
-    if not veh or veh == 0 or not DoesEntityExist(veh) then
+    if not bringOut(src, d.citizenid, r, e, dealer.bay) then
         if fee > 0 then core:AddMoney(src, feeFrom, fee, 'refund:dealership') end
         return fail('err_generic')
     end
     if fee > 0 then payTax(fee) end
-    SetVehicleNumberPlateText(veh, r.plate)
-    Entity(veh).state:set('rsg_owner', d.citizenid, true)
-    spawned[r.id], owners[r.id] = veh, d.citizenid
-    Dealer.prepare(veh, r, src)
-    TriggerEvent('rsg-dealership:server:carSpawned', veh, r.plate)
     Dealer.notify(src, fee > 0 and 'collected_fee' or 'collected', e.label, fee > 0 and fee or r.plate, r.plate)
     return state(src)
 end)
@@ -399,6 +405,37 @@ Callback.register('returnCar', function(src, id)
     despawn(r.id)
     Dealer.notify(src, 'returned')
     return state(src)
+end)
+
+-- For garages of other resources (rsg-housing), which check the place themselves.
+-- StoreCar: saves the player's own car and puts it away. Returns the plate, or nil and an error key.
+exports('StoreCar', function(src, netId)
+    src, netId = tonumber(src), math.tointeger(netId)
+    local d = ctx(src)
+    local ent = d and netId and NetworkGetEntityFromNetworkId(netId)
+    if not ent or ent == 0 or not DoesEntityExist(ent) then return nil, 'err_vehicle' end
+    local id
+    for k, v in pairs(spawned) do if v == ent then id = k end end
+    if not id then return nil, 'err_vehicle' end
+    if owners[id] ~= d.citizenid then return nil, 'err_key' end
+    local plate = MySQL.scalar.await('SELECT plate FROM rsg_dealership_vehicles WHERE id = ?', { id })
+    if not plate or spawned[id] ~= ent then return nil, 'err_vehicle' end
+    Dealer.save(id, true, true)
+    if spawned[id] ~= ent then return nil, 'err_vehicle' end
+    despawn(id)
+    return plate
+end)
+-- SpawnCar: brings a put away car out at a spot (vector4). Returns true, or false and an error key.
+exports('SpawnCar', function(src, plate, at)
+    src = tonumber(src)
+    local d, err = ctx(src)
+    if not d then return false, err end
+    local r = MySQL.single.await('SELECT * FROM rsg_dealership_vehicles WHERE plate = ? AND citizenid = ?', { tostring(plate), d.citizenid })
+    local e = r and catalogue[r.model]
+    if not r or not e or r.status == 'repossessed' then return false, 'err_vehicle' end
+    if spawned[r.id] or collecting[r.id] then return false, 'err_out' end
+    if not bringOut(src, d.citizenid, r, e, at) then return false, 'err_generic' end
+    return true
 end)
 
 AddEventHandler('playerDropped', function() stamps[source], busy[source] = nil, nil end)

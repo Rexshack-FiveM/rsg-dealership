@@ -73,3 +73,6 @@ Works with rsg-customs: what a player pays for in a customs shop is put back on 
 
 - An instalment can no longer be taken twice when the automatic collection and the Pay button meet; the second payment is given back.
 - The sales tax on a replacement car is only paid when the car was really delivered.
+
+## 1.11.0: garages
+New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage, and can still be collected at the dealership.

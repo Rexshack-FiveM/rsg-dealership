@@ -95,3 +95,8 @@ Key bindings do nothing while another script's page is open, so typing there no 
 
 ## 1.10.0: customs shops
 Added the export `GetSpawnedCar` and the two events above, used by rsg-customs.
+
+## 1.10.1: fixes
+
+- An instalment can no longer be taken twice when the automatic collection and the Pay button meet; the second payment is given back.
+- The sales tax on a replacement car is only paid when the car was really delivered.

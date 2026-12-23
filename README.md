@@ -68,3 +68,8 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 ## 1.10.0: customs shops
 Works with rsg-customs: what a player pays for in a customs shop is put back on the car every time it is collected. This resource tells it when a car is collected, repossessed or deleted with its character.
+
+## 1.10.1: fixes
+
+- An instalment can no longer be taken twice when the automatic collection and the Pay button meet; the second payment is given back.
+- The sales tax on a replacement car is only paid when the car was really delivered.

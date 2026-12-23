@@ -256,12 +256,17 @@ local function instalment(r, src, early)
     local d = core:GetPlayerData(src)
     local label = catalogue[r.model] and catalogue[r.model].label or r.model
     if d and (d.money.bank or 0) >= r.instalment and core:RemoveMoney(src, 'bank', r.instalment, 'shop:dealership_instalment') then
-        payTax(r.instalment)
         local paid, now, interval = r.paid + 1, os.time(), HP.IntervalHours * 3600
         local done = paid >= r.terms
         local due = done and 0 or (early and r.next_due + interval or math.max(r.next_due + interval, now + math.floor(interval / 2)))
         -- awaited: the screen reads the agreement again right after this
-        MySQL.update.await('UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ?', { paid, due, done and 'owned' or 'financed', r.id })
+        local rows = MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ? AND paid = ? AND status = 'financed'",
+            { paid, due, done and 'owned' or 'financed', r.id, r.paid })
+        if rows ~= 1 then -- paid a moment ago from the other side (the automatic collection and the Pay button)
+            core:AddMoney(src, 'bank', r.instalment, 'refund:dealership')
+            return true
+        end
+        payTax(r.instalment)
         Dealer.notify(src, done and 'paid_off' or 'instalment_paid', label, r.instalment)
         Dealer.log('payment', 'instalment', src, done and 'Agreement paid off' or 'Instalment paid', 'info', { { name = 'Car', value = label }, { name = 'Plate', value = r.plate },
             { name = 'Amount', value = '$' .. r.instalment }, { name = 'Paid', value = ('%d of %d'):format(paid, r.terms) } })
@@ -327,9 +332,14 @@ Callback.register('settle', function(src, id)
     local left = r.terms - r.paid
     local interest = math.max(0, left * r.instalment - math.ceil(r.financed * left / r.terms))
     local amount = left * r.instalment - math.floor(interest * HP.SettleDiscount / 100)
-    if not takeMoney(src, amount, 'shop:dealership_instalment', { 'bank', 'cash' }) then return fail('err_funds') end
+    local from = takeMoney(src, amount, 'shop:dealership_instalment', { 'bank', 'cash' })
+    if not from then return fail('err_funds') end
+    local rows = MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ? AND paid = ? AND status = 'financed'", { r.id, r.paid })
+    if rows ~= 1 then
+        core:AddMoney(src, from, amount, 'refund:dealership')
+        return fail('err_busy')
+    end
     payTax(amount)
-    MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ?", { r.id })
     Dealer.notify(src, 'settled', catalogue[r.model] and catalogue[r.model].label or r.model)
     Dealer.log('payment', 'settled', src, 'Agreement settled early', 'info', { { name = 'Car', value = r.model }, { name = 'Plate', value = r.plate }, { name = 'Paid', value = '$' .. amount } })
     return state(src)
@@ -353,7 +363,6 @@ Callback.register('collect', function(src, id)
         if fee > 0 then
             feeFrom = takeMoney(src, fee, 'shop:dealership', Config.PayDepositFrom)
             if not feeFrom then return fail('err_funds') end
-            payTax(fee)
         end
     end
     collecting[r.id] = true
@@ -366,6 +375,7 @@ Callback.register('collect', function(src, id)
         if fee > 0 then core:AddMoney(src, feeFrom, fee, 'refund:dealership') end
         return fail('err_generic')
     end
+    if fee > 0 then payTax(fee) end
     SetVehicleNumberPlateText(veh, r.plate)
     Entity(veh).state:set('rsg_owner', d.citizenid, true)
     spawned[r.id], owners[r.id] = veh, d.citizenid

@@ -109,6 +109,19 @@ exports('HasKey', function(src, plate)
     return false
 end)
 
+-- For other scripts (rsg-customs): the collected car behind a network id, or nil when it is not one of ours.
+-- price is the list price, repair what the damage it has now would cost here.
+exports('GetSpawnedCar', function(netId)
+    local ent = entityOf(netId)
+    local id = ent and idOf(ent)
+    if not id then return nil end
+    local r = MySQL.single.await('SELECT model, plate FROM rsg_dealership_vehicles WHERE id = ?', { id })
+    local _, e, b, t = Dealer.snapshot(id)
+    if not r or not e then return nil end
+    local car = catalogue[r.model]
+    return { plate = r.plate, model = r.model, label = car and car.label or r.model, owner = owners[id], price = car and car.price or nil, repair = Dealer.repairCost(e, b, t) }
+end)
+
 ---------------------------------------------------------------- repairs (at the dealership, car returned)
 Callback.register('repair', function(src, id)
     local d, err = Dealer.ctx(src)

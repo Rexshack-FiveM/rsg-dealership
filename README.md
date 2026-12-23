@@ -65,3 +65,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 - Closing the showroom while a preview car loads no longer leaves the camera on it, and a double click no longer makes two cars.
 - The garage list shows the new condition right after a repair or a return.
 - The engine check runs four times a second instead of every frame once the engine was started.
+
+## 1.10.0: customs shops
+Works with rsg-customs: what a player pays for in a customs shop is put back on the car every time it is collected. This resource tells it when a car is collected, repossessed or deleted with its character.

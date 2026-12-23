@@ -41,7 +41,10 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
 ## Exports (server)
-`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`.
+`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`).
+
+## Events (server)
+`rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. Clients cannot fire them.
 
 ## Callbacks
 `state`, `buy`, `payNow`, `settle`, `collect`, `returnCar`, `repair`, `lock`, `admin`, `adminImport`, `adminFunds`. All validate on the server (position, cooldown, stock, limits).
@@ -89,3 +92,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 ## Keys and pages
 Key bindings do nothing while another script's page is open, so typing there no longer sets them off. The lock and engine buttons on the rsg-hud vehicle panel still work (rsg-hud 1.2.2 or newer).
+
+## 1.10.0: customs shops
+Added the export `GetSpawnedCar` and the two events above, used by rsg-customs.

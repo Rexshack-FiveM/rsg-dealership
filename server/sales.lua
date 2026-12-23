@@ -232,9 +232,10 @@ end
 
 -- A deleted character takes its agreements with it: the cars go back into stock.
 AddEventHandler('rsg-core:server:characterDeleted', function(cid)
-    local rows = MySQL.query.await('SELECT id, model, status FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) or {}
+    local rows = MySQL.query.await('SELECT id, model, plate, status FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) or {}
     for _, r in ipairs(rows) do
         despawn(r.id)
+        TriggerEvent('rsg-dealership:server:carGone', r.plate)
         if r.status ~= 'repossessed' and catalogue[r.model] then Dealer.setStock(r.model, (stock[r.model] or 0) + 1) end
     end
     if #rows > 0 then MySQL.update('DELETE FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) end
@@ -243,6 +244,7 @@ end)
 local function repossess(r, src)
     MySQL.update("UPDATE rsg_dealership_vehicles SET status = 'repossessed' WHERE id = ?", { r.id })
     despawn(r.id)
+    TriggerEvent('rsg-dealership:server:carGone', r.plate)
     if catalogue[r.model] then Dealer.setStock(r.model, (stock[r.model] or 0) + 1) end
     Dealer.notify(src, 'repossessed', catalogue[r.model] and catalogue[r.model].label or r.model, r.plate)
     Dealer.log('payment', 'repossessed', src, 'Car repossessed', 'alert', { { name = 'Car', value = r.model }, { name = 'Plate', value = r.plate },
@@ -368,6 +370,7 @@ Callback.register('collect', function(src, id)
     Entity(veh).state:set('rsg_owner', d.citizenid, true)
     spawned[r.id], owners[r.id] = veh, d.citizenid
     Dealer.prepare(veh, r, src)
+    TriggerEvent('rsg-dealership:server:carSpawned', veh, r.plate)
     Dealer.notify(src, fee > 0 and 'collected_fee' or 'collected', e.label, fee > 0 and fee or r.plate, r.plate)
     return state(src)
 end)

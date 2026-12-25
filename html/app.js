@@ -142,7 +142,7 @@ function mine() {
     const owned = m.status === 'owned';
     return h('article', { class: 'mcar' },
       h('div', { class: 'mhd' }, h('div', null, h('h3', null, m.label), h('span', { class: 'plate' }, m.plate)),
-        h('div', { class: 'row' }, m.out ? pill(t('out_label'), 'info') : null, m.locked ? pill(t('locked'), 'info') : null, pill(t('status_' + m.status), owned ? 'ok' : (m.missed ? 'warn' : 'info')))),
+        h('div', { class: 'row' }, m.out ? pill(t('out_label'), 'info') : pill(m.here ? t('where_dealer') : t('where_' + m.where.kind, m.where.label || ''), 'info'), m.locked ? pill(t('locked'), 'info') : null, pill(t('status_' + m.status), owned ? 'ok' : (m.missed ? 'warn' : 'info')))),
       !owned ? h('div', { class: 'prog' }, h('div', { class: 'row between small' }, h('span', { class: 'mut' }, t('paid_label') + ' ' + m.paid + ' / ' + m.terms), h('span', null, m.left + ' × ' + money(m.instalment))), meter(100 * m.paid / Math.max(1, m.terms))) : null,
       m.missed ? h('div', { class: 'warnbox' }, t('missed_label') + ' ' + m.missed + ' / ' + S.maxMissed) : null,
       h('div', { class: 'stats' },
@@ -150,7 +150,7 @@ function mine() {
         h('div', null, h('div', { class: 'mut small' }, ico('wrench', 13), ' ', t('condition_col')), meter(m.health, m.health < 50 ? 'bad' : m.health < 80 ? 'warn' : ''), h('b', { class: 'small' }, m.health + '%')),
         !owned ? h('div', null, h('div', { class: 'mut small' }, ico('clock', 13), ' ', t('next_due')), h('b', null, m.nextIn != null ? dur(m.nextIn) : '-'), h('div', { class: 'mut small' }, t('remaining') + ' ' + money(m.balance))) : null),
       h('div', { class: 'mfoot2' },
-        m.out ? h('button', { class: 'btn', onclick: () => act('returnCar', { id: m.id }, t('returned')) }, t('return_car')) : h('button', { class: 'btn pri', onclick: () => act('collect', { id: m.id }) }, t('collect')),
+        m.out ? h('button', { class: 'btn', onclick: () => act('returnCar', { id: m.id }, t('returned')) }, t('return_car')) : m.here ? h('button', { class: 'btn pri', onclick: () => act('collect', { id: m.id }) }, t('collect')) : h('span', { class: 'mut small' }, t('stored_elsewhere')),
         !m.out && m.repair > 0 ? h('button', { class: 'btn', onclick: () => act('repair', { id: m.id }) }, ico('wrench'), t('repair') + ' ' + money(m.repair)) : null,
         h('div', { class: 'grow' }),
         !owned ? [h('button', { class: 'btn', onclick: () => act('payNow', { id: m.id }) }, t('pay_now')), h('button', { class: 'btn', onclick: () => act('settle', { id: m.id }) }, t('settle'))] : null));

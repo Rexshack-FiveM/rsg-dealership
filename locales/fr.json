@@ -93,5 +93,13 @@
   "engine_broken": "Le moteur est trop endommagé pour démarrer.",
   "fuel_empty": "Panne d'essence.",
   "target_open": "Voir les voitures",
-  "coupon_off": "bon -%s%, prix catalogue"
+  "coupon_off": "bon -%s%, prix catalogue",
+  "err_elsewhere": "Cette voiture est garée ailleurs. L'application Véhicules de ton téléphone montre où.",
+  "impounded": "Ta %s (%s) a été emmenée à la fourrière.",
+  "impounded_police": "La police a mis ta %s (%s) en fourrière.",
+  "where_dealer": "Chez le concessionnaire",
+  "where_garage": "Garage : %s",
+  "where_home": "Domicile : %s",
+  "where_impound": "Fourrière : %s",
+  "stored_elsewhere": "Récupère-la là où elle est garée."
 }

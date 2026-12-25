@@ -7,7 +7,7 @@ rsg-core, oxmysql, and rsg-fuel for fuel (start it first). Uses rsg-economy thro
 - `Dealerships`: `coords` (showroom), `bay` (vector4 where cars appear), `blip`.
 - `HirePurchase`: `Deposits`, `Terms` (`n`, `rate`), `IntervalHours`, `RetryHours`, `MaxMissed`, `MaxAgreements`, `SettleDiscount`.
 - `Import`: `Enabled`, `CheckMinutes`, `MaxOrdersPerCheck`, `CostRate`, `CostVariance`, `DelayChance`, `DelayFactor`, `DemandDays`, `StartFunds`, `FundsCap`, `Scarcity`.
-- `Collect`: `ReplaceFee`, `ReturnDistance`.
+- `Collect`: `ReplaceFee` (only without rsg-garages), `WreckMinutes`, `RecoverDistance`, `ReturnDistance`.
 - `Vehicles`: `model`, `label`, `class`, `price`, `max`, `start`, `lead` (minutes), `type`, `import = false` to never re-import.
 - `Ace` (default `rsg.admin`), `Cooldown`, `Log*`.
 
@@ -24,7 +24,7 @@ rsg-core, oxmysql, and rsg-fuel for fuel (start it first). Uses rsg-economy thro
 Stock only grows when a shipment arrives (checked every 30 s). Every `CheckMinutes` the agent scores cars by recent sales and how empty the shelf is, then orders up to `MaxOrdersPerCheck` models within the funds. Shipments are kept in `rsg_dealership_imports` and survive restarts.
 
 ## Collecting
-The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. If a collected car is lost (wrecked, left behind), collecting again costs `ReplaceFee`. After a server restart it is free. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
+The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. A lost car goes to the impound lot of rsg-garages. Without that resource it is collected here again for `ReplaceFee`, or free when it was out at a server restart. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
 
 ## Target
 `Config.UseTarget` (default true) and `Config.TargetRadius`. When rsg-target is started each dealership `coords` becomes a sphere zone with a "Browse cars" option, re-registered if rsg-target restarts; the marker and E prompt are then not drawn. The server still checks position, so the target is a convenience only.
@@ -37,14 +37,17 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 - `Config.Engine`: `Key`, `AutoStart`, `StopOnExit`. As driver of one of your cars, the key / `/engine` toggles the engine; it refuses with no fuel or a destroyed engine. With `AutoStart = false` a client thread switches the engine off when you get in (only while you are the driver or the seat is empty), and `StopOnExit` switches it off when you leave. Other players' cars are not touched.
 - `Config.Lock`: `Key`, `Distance`, `Cooldown`. The server checks the car is one of the player's own (not the state bag) and within range, then sets `SetVehicleDoorsLocked` and the `rsg_locked` state bag. A collected car starts unlocked. Export `HasKey(src, plate)`.
 - `Config.Fuel`: `Enabled`, `ShowGauge`. Fuel use, pumps, the gauge and the petrol can are in rsg-fuel; the level (0-100) is the `fuel` state bag (ox_fuel's name), which the dealership saves with the car, restores on collecting and checks before starting the engine. `ShowGauge` shows the "Locked" / "Engine off" text. Without rsg-fuel running, cars use no fuel. Upgrading from 1.4: the `refuel` callback and the Stations and price settings were removed.
+- `Config.LogImpound`: logs cars that went to the impound lot because they were wrecked or lost.
 - `Config.Damage`: engine, body and petrol tank health and the fuel are read by the server every `Interval` seconds, on return and on resource stop, and stored in `rsg_dealership_vehicles` (`fuel`, `engine`, `body`, `tank`). On collecting, fuel is set and the owner's game applies the health values. Body deformation, tyres, windows and doors are not saved. Repair (My cars tab, car returned) costs up to `RepairCost` x damage share, through rsg-economy as a service.
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
 ## Exports (server)
-`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId)` (saves the player's own car and puts it away; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4)` (brings a put away car of the player out at a spot; returns `true`, or `false` and an error key).
+`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId, place?)` (saves the player's own car and puts it away at `garage:<id>`, `home:<id>` or `dealer`; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4, from?)` (brings a put away car of the player out at a spot; with `from` only when it is at that place, `impound` for the lot; returns `true`, or `false` and an error key), `ImpoundCar(netId, reason)` (an empty car goes to the impound lot; reason `wreck`, `lost`, `restart`, `police` or `owner`; the caller checks who may do it; returns plate and label), `RecoverCar(src, plate)` (the same for the owner, when nobody is near), `GetPlaced(kind)` (all cars in a `garage` or `home`), `SendToDealer(plate, from)` (a garage that is gone gives its car to the dealership).
+
+A resource that keeps cars has the export `GetPlace(kind, id)`, which returns `{ label, x, y }`. `server/places.lua` asks it for the phone and the showroom.
 
 ## Events (server)
-`rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. Clients cannot fire them.
+`rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. `rsg-dealership:server:ready` when the cars are loaded. Clients cannot fire them.
 
 ## Callbacks
 `state`, `buy`, `payNow`, `settle`, `collect`, `returnCar`, `repair`, `lock`, `admin`, `adminImport`, `adminFunds`. All validate on the server (position, cooldown, stock, limits).
@@ -67,7 +70,7 @@ Good and bad states use a teal and an orange (and a vermillion for solid buttons
 `exports['rsg-dealership']:GiveVehicle(src, model, reason)` (server) gives a player a car from the catalogue as an owned car, with a new plate, no payment and no stock used. It returns the plate, or `nil` and an error key (`err_model` when the model is not in `Config.Vehicles`). It is logged to the `dealership` Discord channel at alert level. rsg-casino uses it for the Lucky Wheel's podium car; the player collects it as usual.
 
 ## Phone exports (1.7.0)
-Two read-only server exports for rsg-phone: `GetCars(citizenid)` returns the character's cars (`id, model, label, plate, status, fuel, health, out, locked, balance, left, nextIn, missed` and, for a car that is out, its position `x, y`), and `GetCatalogue()` returns `{ model, label, class, price, stock }` for every model. Neither changes anything.
+Two read-only server exports for rsg-phone: `GetCars(citizenid)` returns the character's cars (`id, model, label, plate, status, fuel, health, out, locked, balance, left, nextIn, missed` `where` = `{ kind, id, label }` with kind `out`, `dealer`, `garage`, `home` or `impound`, and the position `x, y` of the car or its garage), and `GetCatalogue()` returns `{ model, label, class, price, stock }` for every model. Neither changes anything.
 
 ## Discount coupon (1.8.0)
 The server reads the coupon: `bestCoupon(src)` looks at the slots of `Config.Coupon.Item`, takes the highest whole `percent` from 1 to `MaxPercent` (anything else is ignored) and its slot. The price is `ceil(retail * (100 - percent) / 100)`, at least $1, in `state` (shown, with `was` and `coupon` for the screen) and in `buy` (charged, deposit and instalments are worked out from it). The coupon is removed from that slot after the deposit is taken; if it cannot be removed the sale is undone and the deposit refunded, and if saving the agreement fails the coupon is given back. The client never sends a percent. Discord channel `dealership`, event `coupon`, switch `Config.LogCoupon`. New locale key `coupon_off` in all 10 languages.
@@ -102,4 +105,11 @@ Added the export `GetSpawnedCar` and the two events above, used by rsg-customs.
 - The sales tax on a replacement car is only paid when the car was really delivered.
 
 ## 1.11.0: garages
-New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage, and can still be collected at the dealership.
+New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage.
+
+## 1.12.0: every car has one place
+Each car is kept at exactly one place: the dealership, a public garage (rsg-garages 1.0.0), the garage of a home (rsg-housing 1.2.0) or the impound lot. It can only be taken out there. Repairs in the showroom are for cars that are at the dealership.
+- With rsg-garages running, a car that is burnt out (`Config.Collect.WreckMinutes`), disappears, or is still outside when the server restarts goes to the impound lot. `ReplaceFee` is then not used.
+- Without rsg-garages or rsg-housing the dealership hands out the cars that were kept there, so no car is ever lost.
+- Restarting only this resource takes over the cars that are outside.
+- Updating: the column `place` is added on the first start. Cars parked at a home stay there; all others are at the dealership. Update rsg-housing at the same time. By hand: `ALTER TABLE rsg_dealership_vehicles ADD COLUMN place VARCHAR(40) NOT NULL DEFAULT 'dealer';`

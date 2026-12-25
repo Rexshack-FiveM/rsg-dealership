@@ -93,5 +93,13 @@
   "engine_broken": "Silnik jest zbyt uszkodzony, by go uruchomić.",
   "fuel_empty": "Brak paliwa.",
   "target_open": "Przeglądaj auta",
-  "coupon_off": "kupon -%s%, cena katalogowa"
+  "coupon_off": "kupon -%s%, cena katalogowa",
+  "err_elsewhere": "To auto stoi gdzie indziej. Aplikacja Pojazdy w telefonie pokazuje gdzie.",
+  "impounded": "Twój %s (%s) trafił na parking depozytowy.",
+  "impounded_police": "Policja odholowała twojego %s (%s).",
+  "where_dealer": "W salonie",
+  "where_garage": "Garaż: %s",
+  "where_home": "Dom: %s",
+  "where_impound": "Parking depozytowy: %s",
+  "stored_elsewhere": "Odbierz je tam, gdzie stoi."
 }

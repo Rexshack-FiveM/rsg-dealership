@@ -15,7 +15,7 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Engine key: G or `/engine` starts and stops the engine (it no longer starts by itself; `Config.Engine.AutoStart = true` restores that).
 - Fuel: handled by rsg-fuel (start it before this resource). The fuel level is saved with the car, and an empty car cannot be started.
 - Damage (engine, body, petrol tank) and fuel are saved and restored on collecting, also after a server restart. Repairs are paid in the showroom.
-- Collect your car at the bay and return it to the dealership. One car out per agreement.
+- New cars, and cars you returned here, are collected at the dealership. A car parked in a garage of rsg-garages or at a home comes out only there. "My cars" shows where each one is.
 - Works with rsg-economy (sales tax, price multipliers, demand) and the shared Discord log.
 
 ## Target
@@ -75,4 +75,11 @@ Works with rsg-customs: what a player pays for in a customs shop is put back on 
 - The sales tax on a replacement car is only paid when the car was really delivered.
 
 ## 1.11.0: garages
-New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage, and can still be collected at the dealership.
+New exports `StoreCar` and `SpawnCar`, used by the garages of rsg-housing. A car parked there keeps its fuel and damage.
+
+## 1.12.0: every car has one place
+Each car is kept at exactly one place: the dealership, a public garage (rsg-garages 1.0.0), the garage of a home (rsg-housing 1.2.0) or the impound lot. It can only be taken out there. Repairs in the showroom are for cars that are at the dealership.
+- With rsg-garages running, a car that is burnt out (`Config.Collect.WreckMinutes`), disappears, or is still outside when the server restarts goes to the impound lot. `ReplaceFee` is then not used.
+- Without rsg-garages or rsg-housing the dealership hands out the cars that were kept there, so no car is ever lost.
+- Restarting only this resource takes over the cars that are outside.
+- Updating: the column `place` is added on the first start. Cars parked at a home stay there; all others are at the dealership. Update rsg-housing at the same time. By hand: `ALTER TABLE rsg_dealership_vehicles ADD COLUMN place VARCHAR(40) NOT NULL DEFAULT 'dealer';`

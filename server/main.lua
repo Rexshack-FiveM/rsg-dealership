@@ -17,7 +17,7 @@ function Dealer.funds() return funds end
 local NOTICE = {
     bought = { 'success', 'car' }, collected = { 'success', 'car' }, collected_fee = { 'success', 'car' }, repaired = { 'success', 'car' },
     paid_off = { 'success', 'money' }, settled = { 'success', 'money' }, instalment_paid = { 'info', 'money' },
-    instalment_missed = { 'warn', 'money' }, repossessed = { 'error', 'car' }, returned = { 'info', 'car' },
+    instalment_missed = { 'warn', 'money' }, repossessed = { 'error', 'car' }, returned = { 'info', 'car' }, impounded = { 'warn', 'car' }, impounded_police = { 'warn', 'car' },
 }
 function Dealer.notify(src, key, ...)
     if src and GetPlayerName(src) then
@@ -28,7 +28,7 @@ end
 
 -- Discord (channel "dealership"). kind picks the config switch.
 function Dealer.log(kind, event, src, title, level, fields)
-    local on = ({ sale = Config.LogSales, payment = Config.LogPayments, import = Config.LogImports })[kind]
+    local on = ({ sale = Config.LogSales, payment = Config.LogPayments, import = Config.LogImports, impound = Config.LogImpound })[kind]
     if on == false then return end
     core:Log('dealership', event, { src = src, title = title, level = level or 'info', fields = fields })
 end
@@ -59,12 +59,13 @@ MySQL.ready(function()
         MySQL.query.await('CREATE TABLE IF NOT EXISTS rsg_dealership_imports (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, model VARCHAR(40) NOT NULL, qty INT NOT NULL, cost INT NOT NULL, ordered INT UNSIGNED NOT NULL, arrive INT UNSIGNED NOT NULL)')
         MySQL.query.await([[CREATE TABLE IF NOT EXISTS rsg_dealership_vehicles (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, citizenid VARCHAR(12) NOT NULL, model VARCHAR(40) NOT NULL,
             plate VARCHAR(8) NOT NULL, price INT NOT NULL, deposit INT NOT NULL, financed INT NOT NULL, instalment INT NOT NULL, terms INT NOT NULL, paid INT NOT NULL DEFAULT 0,
-            missed INT NOT NULL DEFAULT 0, next_due INT UNSIGNED NOT NULL DEFAULT 0, status VARCHAR(12) NOT NULL, created INT UNSIGNED NOT NULL, fuel FLOAT NOT NULL DEFAULT 50, engine FLOAT NOT NULL DEFAULT 1000, body FLOAT NOT NULL DEFAULT 1000, tank FLOAT NOT NULL DEFAULT 1000,
+            missed INT NOT NULL DEFAULT 0, next_due INT UNSIGNED NOT NULL DEFAULT 0, status VARCHAR(12) NOT NULL, created INT UNSIGNED NOT NULL, fuel FLOAT NOT NULL DEFAULT 50, engine FLOAT NOT NULL DEFAULT 1000, body FLOAT NOT NULL DEFAULT 1000, tank FLOAT NOT NULL DEFAULT 1000, place VARCHAR(40) NOT NULL DEFAULT 'dealer',
             UNIQUE KEY plate (plate), KEY citizenid (citizenid), KEY due (status, next_due))]])
         for _, c in ipairs({ { 'fuel', 'FLOAT NOT NULL DEFAULT 50' }, { 'engine', 'FLOAT NOT NULL DEFAULT 1000' }, { 'body', 'FLOAT NOT NULL DEFAULT 1000' }, { 'tank', 'FLOAT NOT NULL DEFAULT 1000' } }) do
             local has = MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', { 'rsg_dealership_vehicles', c[1] })
             if (tonumber(has) or 0) == 0 then MySQL.query.await('ALTER TABLE rsg_dealership_vehicles ADD COLUMN ' .. c[1] .. ' ' .. c[2]) end
         end
+        Dealer.addPlaces()
     end
     local f = MySQL.scalar.await("SELECT value FROM rsg_dealership_state WHERE name = 'funds'")
     funds = tonumber(f) or Config.Import.StartFunds
@@ -80,7 +81,9 @@ MySQL.ready(function()
     for _, r in ipairs(MySQL.query.await('SELECT id, model, qty, cost, ordered, arrive FROM rsg_dealership_imports') or {}) do
         if catalogue[r.model] then imports[#imports + 1] = { id = r.id, model = r.model, qty = r.qty, cost = r.cost, ordered = r.ordered, arrive = r.arrive } end
     end
+    Dealer.findCars()
     Dealer.ready = true
+    TriggerEvent('rsg-dealership:server:ready')
 end)
 
 ---------------------------------------------------------------- prices

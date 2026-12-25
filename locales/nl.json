@@ -93,5 +93,13 @@
   "engine_broken": "De motor is te beschadigd om te starten.",
   "fuel_empty": "Brandstof op.",
   "target_open": "Auto's bekijken",
-  "coupon_off": "-%s% bon, lijstprijs"
+  "coupon_off": "-%s% bon, lijstprijs",
+  "err_elsewhere": "Die auto staat ergens anders. De app Voertuigen op je telefoon laat zien waar.",
+  "impounded": "Je %s (%s) is naar het sleepdepot gebracht.",
+  "impounded_police": "De politie heeft je %s (%s) laten wegslepen.",
+  "where_dealer": "Bij de dealer",
+  "where_garage": "Garage: %s",
+  "where_home": "Thuis: %s",
+  "where_impound": "Sleepdepot: %s",
+  "stored_elsewhere": "Haal hem op waar hij staat."
 }

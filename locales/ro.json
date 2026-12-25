@@ -93,5 +93,13 @@
   "engine_broken": "Motorul este prea deteriorat pentru a porni.",
   "fuel_empty": "Fără combustibil.",
   "target_open": "Vezi mașinile",
-  "coupon_off": "cupon -%s%, preț de listă"
+  "coupon_off": "cupon -%s%, preț de listă",
+  "err_elsewhere": "Mașina este în altă parte. Aplicația Vehicule din telefon arată unde.",
+  "impounded": "Mașina ta %s (%s) a fost dusă la parcul auto de reținere.",
+  "impounded_police": "Poliția ți-a reținut mașina %s (%s).",
+  "where_dealer": "La dealer",
+  "where_garage": "Garaj: %s",
+  "where_home": "Acasă: %s",
+  "where_impound": "Parc de reținere: %s",
+  "stored_elsewhere": "Ridic-o de unde este parcată."
 }

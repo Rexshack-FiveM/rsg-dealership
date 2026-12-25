@@ -93,5 +93,13 @@
   "engine_broken": "The engine is too damaged to start.",
   "fuel_empty": "Out of fuel.",
   "target_open": "Browse cars",
-  "coupon_off": "-%s% coupon, list price"
+  "coupon_off": "-%s% coupon, list price",
+  "err_elsewhere": "That car is stored somewhere else. The Vehicles app on your phone shows where.",
+  "impounded": "Your %s (%s) was taken to the impound lot.",
+  "impounded_police": "The police impounded your %s (%s).",
+  "where_dealer": "At the dealership",
+  "where_garage": "Garage: %s",
+  "where_home": "Home: %s",
+  "where_impound": "Impound lot: %s",
+  "stored_elsewhere": "Collect it where it is stored."
 }

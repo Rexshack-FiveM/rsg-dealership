@@ -93,5 +93,13 @@
   "engine_broken": "O motor está muito danificado para ligar.",
   "fuel_empty": "Sem combustível.",
   "target_open": "Ver carros",
-  "coupon_off": "cupom -%s%, preço de tabela"
+  "coupon_off": "cupom -%s%, preço de tabela",
+  "err_elsewhere": "Esse carro está guardado em outro lugar. O app Veículos do seu celular mostra onde.",
+  "impounded": "Seu %s (%s) foi levado para o pátio de apreensão.",
+  "impounded_police": "A polícia apreendeu seu %s (%s).",
+  "where_dealer": "Na concessionária",
+  "where_garage": "Garagem: %s",
+  "where_home": "Casa: %s",
+  "where_impound": "Pátio de apreensão: %s",
+  "stored_elsewhere": "Retire-o onde está guardado."
 }

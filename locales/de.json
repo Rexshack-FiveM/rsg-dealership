@@ -93,5 +93,13 @@
   "engine_broken": "Der Motor ist zu beschädigt zum Starten.",
   "fuel_empty": "Kein Sprit mehr.",
   "target_open": "Autos ansehen",
-  "coupon_off": "-%s% Gutschein, Listenpreis"
+  "coupon_off": "-%s% Gutschein, Listenpreis",
+  "err_elsewhere": "Das Auto steht woanders. Die App Fahrzeuge auf deinem Handy zeigt, wo.",
+  "impounded": "Dein %s (%s) wurde zum Abschlepphof gebracht.",
+  "impounded_police": "Die Polizei hat deinen %s (%s) abschleppen lassen.",
+  "where_dealer": "Im Autohaus",
+  "where_garage": "Garage: %s",
+  "where_home": "Zuhause: %s",
+  "where_impound": "Abschlepphof: %s",
+  "stored_elsewhere": "Hole es dort ab, wo es steht."
 }

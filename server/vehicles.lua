@@ -74,6 +74,8 @@ CreateThread(function()
             local ok, err = pcall(Dealer.save, id, false)
             if not ok then print(('[rsg-dealership] save failed: %s'):format(tostring(err))) end
         end
+        local ok, err = pcall(Dealer.watch)
+        if not ok then print(('[rsg-dealership] watch failed: %s'):format(tostring(err))) end
     end
 end)
 
@@ -133,6 +135,7 @@ Callback.register('repair', function(src, id)
     if not r or not e or r.status == 'repossessed' then return fail('err_vehicle') end
     local v = spawned[r.id]
     if v and DoesEntityExist(v) then return fail('err_out') end
+    if Dealer.where(r).kind ~= 'dealer' then return fail('err_elsewhere') end
     local cost = Dealer.repairCost(tonumber(r.engine) or 1000, tonumber(r.body) or 1000, tonumber(r.tank) or 1000)
     if cost <= 0 then return fail('err_nodamage') end
     if not Dealer.takeMoney(src, cost, 'service:repair', Config.PayDepositFrom) then return fail('err_funds') end

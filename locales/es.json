@@ -93,5 +93,13 @@
   "engine_broken": "El motor está demasiado dañado para arrancar.",
   "fuel_empty": "Sin gasolina.",
   "target_open": "Ver coches",
-  "coupon_off": "cupón -%s%, precio de lista"
+  "coupon_off": "cupón -%s%, precio de lista",
+  "err_elsewhere": "Ese coche está guardado en otro lugar. La app Vehículos de tu teléfono muestra dónde.",
+  "impounded": "Tu %s (%s) está en el depósito de vehículos.",
+  "impounded_police": "La policía se ha llevado tu %s (%s) al depósito.",
+  "where_dealer": "En el concesionario",
+  "where_garage": "Garaje: %s",
+  "where_home": "Casa: %s",
+  "where_impound": "Depósito: %s",
+  "stored_elsewhere": "Recógelo donde está guardado."
 }

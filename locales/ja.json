@@ -93,5 +93,13 @@
   "engine_broken": "エンジンの損傷が大きく始動できません。",
   "fuel_empty": "燃料切れです。",
   "target_open": "車を見る",
-  "coupon_off": "-%s%クーポン、定価"
+  "coupon_off": "-%s%クーポン、定価",
+  "err_elsewhere": "その車は別の場所にあります。スマホの車両アプリで確認できます。",
+  "impounded": "%s（%s）は車両保管所に運ばれました。",
+  "impounded_police": "警察が%s（%s）を押収しました。",
+  "where_dealer": "販売店",
+  "where_garage": "ガレージ: %s",
+  "where_home": "自宅: %s",
+  "where_impound": "車両保管所: %s",
+  "stored_elsewhere": "保管場所で受け取ってください。"
 }

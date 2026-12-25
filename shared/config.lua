@@ -63,7 +63,9 @@ Config.Import = {
 
 -- A collected car is a real vehicle. Leave it somewhere safe or bring it back to the bay and return it.
 Config.Collect = {
-    ReplaceFee = 750,       -- charged when a car that was collected is lost (wrecked, left behind) and collected again; free after a server restart
+    ReplaceFee = 750,       -- only without rsg-garages: charged when a lost car (wrecked, left behind) is collected again; a car that was out when the server restarted is free
+    WreckMinutes = 2,       -- with rsg-garages: a burnt out car goes to the impound lot after this long
+    RecoverDistance = 60.0, -- with rsg-garages: an owner can have an empty car brought to the impound lot when nobody is this close to it
     ReturnDistance = 40.0,  -- metres from the bay to return it
 }
 
@@ -110,4 +112,5 @@ Config.Damage = { Interval = 30, MinEngine = 250, RepairCost = 1500 }
 Config.LogSales = true
 Config.LogPayments = true     -- instalments, missed payments and repossessions
 Config.LogImports = true
+Config.LogImpound = true      -- cars that went to the impound lot because they were wrecked or lost
 Config.LogAlert = 50000       -- sales of this much or more get the alert level

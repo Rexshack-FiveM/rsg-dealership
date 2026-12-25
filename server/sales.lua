@@ -9,7 +9,7 @@ local validDeposit = {}
 for _, p in ipairs(HP.Deposits) do validDeposit[p] = true end
 
 local function ctx(src)
-    local d = core:GetPlayerData(src)
+    local d = Dealer.ready and core:GetPlayerData(src)
     if not d then return nil, 'err_generic' end
     if d.metadata and d.metadata.dead then return nil, 'err_dead' end
     return d
@@ -30,7 +30,7 @@ local function imageFor(e)
     if type(Config.ImageUrl) == 'string' and Config.ImageUrl ~= '' then return (Config.ImageUrl:gsub('{model}', e.model)) end
 end
 
-local collecting = {} -- vehicle ids being spawned right now
+local collecting = Dealer.moving -- vehicle ids being spawned or put away right now
 
 local function ready(src)
     local now = GetGameTimer()
@@ -92,7 +92,7 @@ end
 
 ---------------------------------------------------------------- the screen
 local function mine(cid)
-    local rows = MySQL.query.await("SELECT id, model, plate, price, deposit, financed, instalment, terms, paid, missed, next_due, status, fuel, engine, body, tank FROM rsg_dealership_vehicles WHERE citizenid = ? AND status <> 'repossessed' ORDER BY id", { cid }) or {}
+    local rows = MySQL.query.await("SELECT id, model, plate, price, deposit, financed, instalment, terms, paid, missed, next_due, status, fuel, engine, body, tank, place FROM rsg_dealership_vehicles WHERE citizenid = ? AND status <> 'repossessed' ORDER BY id", { cid }) or {}
     local now, out = os.time(), {}
     for _, r in ipairs(rows) do
         local e = catalogue[r.model]
@@ -101,10 +101,11 @@ local function mine(cid)
         local fuel, eng, body, tank = r.fuel, r.engine, r.body, r.tank
         if out_ and Dealer.snapshot then fuel, eng, body, tank = Dealer.snapshot(r.id) end
         fuel, eng, body, tank = tonumber(fuel) or 50, tonumber(eng) or 1000, tonumber(body) or 1000, tonumber(tank) or 1000
+        local where = Dealer.where(r)
         local locked = out_ and Entity(spawned[r.id]).state.rsg_locked or false
         out[#out + 1] = { id = r.id, model = r.model, label = e and e.label or r.model, plate = r.plate, status = r.status, instalment = r.instalment, left = left, terms = r.terms, paid = r.paid,
             balance = r.status == 'financed' and left * r.instalment or 0, missed = r.missed, nextIn = r.status == 'financed' and (r.next_due - now) or nil, out = out_,
-            fuel = math.floor(fuel + 0.5), health = math.floor((eng + body + tank) / 30 + 0.5), repair = (not out_) and Dealer.repairCost(eng, body, tank) or 0, locked = locked and true or false }
+            fuel = math.floor(fuel + 0.5), health = math.floor((eng + body + tank) / 30 + 0.5), where = where, here = where.kind == 'dealer', repair = where.kind == 'dealer' and Dealer.repairCost(eng, body, tank) or 0, locked = locked and true or false }
     end
     return out
 end
@@ -129,14 +130,17 @@ end
 Callback.register('state', state)
 
 -- Read-only exports for other resources (rsg-phone Vehicles and Dealership apps).
--- GetCars: the character's cars with fuel, condition, agreement balance and, for a car that is out, its position.
+-- GetCars: the character's cars with fuel, condition, agreement balance, where each one is (where = { kind, id, label }) and that position.
 exports('GetCars', function(citizenid)
+    if not Dealer.ready then return nil end
     local list = mine(tostring(citizenid))
     for _, c in ipairs(list) do
         local v = spawned[c.id]
         if c.out and v and DoesEntityExist(v) then
             local pos = GetEntityCoords(v)
             c.x, c.y = math.floor(pos.x * 10) / 10, math.floor(pos.y * 10) / 10
+        else
+            c.x, c.y = c.where.x, c.where.y
         end
     end
     return list
@@ -226,8 +230,8 @@ end
 
 local function despawn(id)
     local v = spawned[id]
+    spawned[id], owners[id] = nil, nil -- first: a car that is removed while it is still listed counts as lost
     if v and DoesEntityExist(v) then DeleteEntity(v) end
-    spawned[id], owners[id] = nil, nil
 end
 
 -- A deleted character takes its agreements with it: the cars go back into stock.
@@ -348,16 +352,23 @@ end)
 ---------------------------------------------------------------- collecting
 -- Makes the car of row r at a spot and hands it to src. Returns the vehicle, or nil. The spawn waits: collecting stops a second car.
 local function bringOut(src, cid, r, e, at)
-    if collecting[r.id] then return nil end
+    if collecting[r.id] or spawned[r.id] then return nil end
     collecting[r.id] = true
+    -- Only one request can take the car away from the place where it was read.
+    local ok, rows = pcall(MySQL.update.await, "UPDATE rsg_dealership_vehicles SET place = 'out' WHERE id = ? AND place = ? AND status <> 'repossessed'", { r.id, r.place })
+    if not ok or rows ~= 1 then collecting[r.id] = nil return nil end
     local veh = CreateVehicleServerSetter(GetHashKey(r.model), e.type or 'automobile', at.x, at.y, at.z, at.w)
     local tries = 0
     while (not veh or veh == 0 or not DoesEntityExist(veh)) and tries < 40 do Wait(50) tries = tries + 1 end
-    collecting[r.id] = nil
-    if not veh or veh == 0 or not DoesEntityExist(veh) then return nil end
+    if not veh or veh == 0 or not DoesEntityExist(veh) then
+        pcall(MySQL.update.await, 'UPDATE rsg_dealership_vehicles SET place = ? WHERE id = ?', { r.place, r.id })
+        collecting[r.id] = nil
+        return nil
+    end
     SetVehicleNumberPlateText(veh, r.plate)
     Entity(veh).state:set('rsg_owner', cid, true)
     spawned[r.id], owners[r.id] = veh, cid
+    collecting[r.id] = nil
     Dealer.prepare(veh, r, src)
     TriggerEvent('rsg-dealership:server:carSpawned', veh, r.plate)
     return veh
@@ -373,9 +384,11 @@ Callback.register('collect', function(src, id)
     local e = r and catalogue[r.model]
     if not r or not e or r.status == 'repossessed' then return fail('err_vehicle') end
     if collecting[r.id] then return fail('err_busy') end -- the spawn below yields: a second request must not make a second car
-    local old, fee, feeFrom = spawned[r.id], 0, nil
-    if old and DoesEntityExist(old) then return fail('err_out') end
-    if old then -- collected before and lost (wrecked or left behind): a replacement costs a fee
+    if spawned[r.id] then return fail('err_out') end
+    if Dealer.where(r).kind ~= 'dealer' then return fail('err_elsewhere') end
+    local fee, feeFrom = 0, nil
+    local kind, reason = Dealer.placeOf(r)
+    if kind == 'impound' and reason ~= 'restart' then -- there is no impound lot without rsg-garages: a lost car costs a fee here
         fee = Config.Collect.ReplaceFee
         if fee > 0 then
             feeFrom = takeMoney(src, fee, 'shop:dealership', Config.PayDepositFrom)
@@ -401,15 +414,17 @@ Callback.register('returnCar', function(src, id)
     if not v or not DoesEntityExist(v) then return fail('err_vehicle') end
     local c, b = GetEntityCoords(v), dealer.bay
     if #(c - vector3(b.x, b.y, b.z)) > Config.Collect.ReturnDistance then return fail('err_near') end
-    Dealer.save(r.id, true, true)
-    despawn(r.id)
+    if not Dealer.putAway(r.id, 'dealer') then return fail('err_generic') end
     Dealer.notify(src, 'returned')
     return state(src)
 end)
 
--- For garages of other resources (rsg-housing), which check the place themselves.
--- StoreCar: saves the player's own car and puts it away. Returns the plate, or nil and an error key.
-exports('StoreCar', function(src, netId)
+-- For garages of other resources (rsg-garages, rsg-housing), which check the position of the player themselves.
+-- StoreCar: saves the player's own car and puts it away at a place: 'garage:<id>', 'home:<id>' or 'dealer' (the default).
+-- Returns the plate, or nil and an error key.
+exports('StoreCar', function(src, netId, place)
+    place = place == nil and 'dealer' or place
+    if not Dealer.validPlace(place) then return nil, 'err_generic' end
     src, netId = tonumber(src), math.tointeger(netId)
     local d = ctx(src)
     local ent = d and netId and NetworkGetEntityFromNetworkId(netId)
@@ -420,20 +435,21 @@ exports('StoreCar', function(src, netId)
     if owners[id] ~= d.citizenid then return nil, 'err_key' end
     local plate = MySQL.scalar.await('SELECT plate FROM rsg_dealership_vehicles WHERE id = ?', { id })
     if not plate or spawned[id] ~= ent then return nil, 'err_vehicle' end
-    Dealer.save(id, true, true)
-    if spawned[id] ~= ent then return nil, 'err_vehicle' end
-    despawn(id)
+    if not Dealer.putAway(id, place) then return nil, 'err_generic' end
     return plate
 end)
--- SpawnCar: brings a put away car out at a spot (vector4). Returns true, or false and an error key.
-exports('SpawnCar', function(src, plate, at)
+-- SpawnCar: brings a put away car out at a spot (vector4). from: the place it has to be at, or 'impound' for every reason.
+-- Returns true, or false and an error key.
+exports('SpawnCar', function(src, plate, at, from)
     src = tonumber(src)
     local d, err = ctx(src)
     if not d then return false, err end
     local r = MySQL.single.await('SELECT * FROM rsg_dealership_vehicles WHERE plate = ? AND citizenid = ?', { tostring(plate), d.citizenid })
     local e = r and catalogue[r.model]
     if not r or not e or r.status == 'repossessed' then return false, 'err_vehicle' end
-    if spawned[r.id] or collecting[r.id] then return false, 'err_out' end
+    if spawned[r.id] or collecting[r.id] or r.place == 'out' then return false, 'err_out' end
+    local kind = r.place:match('^[^:]+')
+    if from and r.place ~= from and not (from == 'impound' and kind == 'impound') then return false, 'err_elsewhere' end
     if not bringOut(src, d.citizenid, r, e, at) then return false, 'err_generic' end
     return true
 end)

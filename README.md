@@ -91,3 +91,6 @@ The catalogue has 27 more cars, from the game updates of 2023 to 2026 (45 in tot
 - The newest cars need game build 3889. A player whose game does not have a car does not see it in the showroom.
 - On a server that is already running, the new cars get their start stock at the next start. Nothing else in the stock changes.
 - The electric cars (Vivanite, E-Stride) use fuel like every other car.
+
+## 1.13.1: fixes
+A refund (the sale, an instalment or the settlement could not be saved) is no longer lost when the player leaves the server at that moment. Needs rsg-core 2.24.0.

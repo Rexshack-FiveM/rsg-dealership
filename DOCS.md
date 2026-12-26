@@ -123,3 +123,6 @@ The catalogue has 27 more cars, from the game updates of 2023 to 2026 (45 in tot
 - The electric cars (Vivanite, E-Stride) use fuel like every other car.
 - Start stock is above half of `max`, so the import agent does not spend the funds on the new cars before one is sold.
 - `known()` in `client/main.lua` filters the list with `IsModelInCdimage`. The staff Imports tab and the phone still list every car.
+
+## 1.13.1: fixes
+A refund (the sale, an instalment or the settlement could not be saved) is no longer lost when the player leaves the server at that moment. Needs rsg-core 2.24.0.

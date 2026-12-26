@@ -197,7 +197,7 @@ Callback.register('buy', function(src, model, pct, termIdx)
         end
         if not id then
             if cpct > 0 then exports['rsg-inventory']:AddItem(src, Config.Coupon.Item, 1, { percent = cpct }) end -- the coupon comes back
-            core:AddMoney(src, paidFrom, q.deposit, 'refund:dealership') -- back to the account it came from
+            core:PayCharacter(d.citizenid, paidFrom, q.deposit, 'refund:dealership') -- back to the account it came from
             Dealer.setStock(model, stock[model] + 1)
             return fail('err_generic')
         end
@@ -267,7 +267,7 @@ local function instalment(r, src, early)
         local rows = MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = ?, missed = 0, next_due = ?, status = ? WHERE id = ? AND paid = ? AND status = 'financed'",
             { paid, due, done and 'owned' or 'financed', r.id, r.paid })
         if rows ~= 1 then -- paid a moment ago from the other side (the automatic collection and the Pay button)
-            core:AddMoney(src, 'bank', r.instalment, 'refund:dealership')
+            core:PayCharacter(d.citizenid, 'bank', r.instalment, 'refund:dealership')
             return true
         end
         payTax(r.instalment)
@@ -340,7 +340,7 @@ Callback.register('settle', function(src, id)
     if not from then return fail('err_funds') end
     local rows = MySQL.update.await("UPDATE rsg_dealership_vehicles SET paid = terms, missed = 0, next_due = 0, status = 'owned' WHERE id = ? AND paid = ? AND status = 'financed'", { r.id, r.paid })
     if rows ~= 1 then
-        core:AddMoney(src, from, amount, 'refund:dealership')
+        core:PayCharacter(d.citizenid, from, amount, 'refund:dealership')
         return fail('err_busy')
     end
     payTax(amount)
@@ -396,7 +396,7 @@ Callback.register('collect', function(src, id)
         end
     end
     if not bringOut(src, d.citizenid, r, e, dealer.bay) then
-        if fee > 0 then core:AddMoney(src, feeFrom, fee, 'refund:dealership') end
+        if fee > 0 then core:PayCharacter(d.citizenid, feeFrom, fee, 'refund:dealership') end
         return fail('err_generic')
     end
     if fee > 0 then payTax(fee) end

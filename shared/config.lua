@@ -90,6 +90,36 @@ Config.Vehicles = {
     { model = 'jackal',    label = 'Ocelot Jackal',      class = 'coupe',   price = 41000,  max = 3, start = 1, lead = 180, type = 'automobile' },
     { model = 'sultan',    label = 'Karin Sultan',       class = 'sport',   price = 52000,  max = 3, start = 1, lead = 210, type = 'automobile' },
     { model = 'comet2',    label = 'Pfister Comet',      class = 'super',   price = 118000, max = 2, start = 0, lead = 480, type = 'automobile' },
+    -- Cars from the game updates of 2023 to 2026. They are part of the game, so there is nothing to download, but a game that is too old does
+    -- not have them: the showroom then leaves them out for that player.
+    { model = 'minimus',    label = 'Annis Minimus',            class = 'sedan',   price = 14500,   max = 6, start = 4, lead = 75,  type = 'automobile' },
+    { model = 'woodlander', label = 'Karin Woodlander',         class = 'suv',     price = 19500,   max = 5, start = 3, lead = 90,  type = 'automobile' },
+    { model = 'hardy',      label = 'Annis Hardy',              class = 'sedan',   price = 26000,   max = 5, start = 3, lead = 105, type = 'automobile' },
+    { model = 'vivanite',   label = 'Karin Vivanite',           class = 'suv',     price = 36000,   max = 4, start = 3, lead = 135, type = 'automobile' },
+    { model = 'keitora',    label = 'Shitzu Keitora',           class = 'pickup',  price = 8500,    max = 6, start = 4, lead = 60,  type = 'automobile' },
+    { model = 'laufer',     label = 'Benefactor Laufer',        class = 'van',     price = 22000,   max = 4, start = 3, lead = 100, type = 'automobile' },
+    { model = 'l352',       label = 'Declasse Walton L35',      class = 'pickup',  price = 17500,   max = 5, start = 3, lead = 90,  type = 'automobile' },
+    { model = 'everon3',    label = 'Karin Everon RS',          class = 'pickup',  price = 64000,   max = 3, start = 2, lead = 240, type = 'automobile' },
+    { model = 'sentinel6',  label = 'Ubermacht Sentinel XS4',   class = 'sedan',   price = 48000,   max = 3, start = 2, lead = 195, type = 'automobile' },
+    { model = 'merula',     label = 'Albany Merula',            class = 'sedan',   price = 56000,   max = 3, start = 2, lead = 220, type = 'automobile' },
+    { model = 'estride',    label = 'Ocelot E-Stride',          class = 'suv',     price = 72000,   max = 3, start = 2, lead = 260, type = 'automobile' },
+    { model = 'warden',     label = 'Gallivanter Warden',       class = 'suv',     price = 84000,   max = 3, start = 2, lead = 300, type = 'automobile' },
+    { model = 'tampa4',     label = 'Declasse Tampa GT',        class = 'muscle',  price = 58000,   max = 3, start = 2, lead = 225, type = 'automobile' },
+    { model = 'sentinel5',  label = 'Ubermacht Sentinel GTS',   class = 'sport',   price = 78000,   max = 3, start = 2, lead = 280, type = 'automobile' },
+    { model = 'rapidgt4',   label = 'Dewbauchee Rapid GT X',    class = 'sport',   price = 98000,   max = 2, start = 2, lead = 360, type = 'automobile' },
+    { model = 'cartuccia',  label = 'Grotti Cartuccia GT',      class = 'sport',   price = 125000,  max = 2, start = 2, lead = 480, type = 'automobile' },
+    { model = 'astrale',    label = 'Pfister Astrale',          class = 'classic', price = 88000,   max = 2, start = 2, lead = 330, type = 'automobile' },
+    { model = 'gt750',      label = 'Grotti GT750',             class = 'classic', price = 105000,  max = 2, start = 2, lead = 400, type = 'automobile' },
+    { model = 'itali2',     label = 'Grotti Itali Classic',     class = 'classic', price = 135000,  max = 2, start = 2, lead = 500, type = 'automobile' },
+    { model = 'cheetah3',   label = 'Grotti Cheetah Classic',   class = 'classic', price = 145000,  max = 2, start = 2, lead = 540, type = 'automobile' },
+    -- Supercars: one in the showroom at a time. The next one is only ordered after a sale and takes 10 to 20 hours.
+    { model = 'suzume',     label = 'Overflod Suzume',          class = 'super',   price = 150000,  max = 1, start = 1, lead = 600, type = 'automobile' },
+    { model = 'xtreme',     label = 'Pfister X-treme',          class = 'super',   price = 190000,  max = 1, start = 1, lead = 700, type = 'automobile' },
+    { model = 'fmj2',       label = 'Vapid FMJ MK V',           class = 'super',   price = 230000,  max = 1, start = 1, lead = 800, type = 'automobile' },
+    { model = 'luiva',      label = 'Progen Luiva',             class = 'super',   price = 280000,  max = 1, start = 1, lead = 900, type = 'automobile' },
+    { model = 'lrcgt',      label = 'Benefactor LRC GT',        class = 'super',   price = 330000,  max = 1, start = 1, lead = 1000, type = 'automobile' },
+    { model = 'horus',      label = 'Pegassi Horus',            class = 'super',   price = 365000,  max = 1, start = 1, lead = 1100, type = 'automobile' },
+    { model = 'velenogt',   label = 'Grotti Veleno GT',         class = 'super',   price = 400000,  max = 1, start = 1, lead = 1200, type = 'automobile' },
 }
 
 -- Locking. Only the owner can lock or unlock their car (press the key or use /lock next to it).

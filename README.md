@@ -83,3 +83,11 @@ Each car is kept at exactly one place: the dealership, a public garage (rsg-gara
 - Without rsg-garages or rsg-housing the dealership hands out the cars that were kept there, so no car is ever lost.
 - Restarting only this resource takes over the cars that are outside.
 - Updating: the column `place` is added on the first start. Cars parked at a home stay there; all others are at the dealership. Update rsg-housing at the same time. By hand: `ALTER TABLE rsg_dealership_vehicles ADD COLUMN place VARCHAR(40) NOT NULL DEFAULT 'dealer';`
+
+## 1.13.0: new cars
+The catalogue has 27 more cars, from the game updates of 2023 to 2026 (45 in total). Players download nothing, because the cars are part of the game.
+- Prices run from $8,500 (Shitzu Keitora) to $400,000 (Grotti Veleno GT). New classes: `pickup`, `van` and `classic`.
+- Seven supercars ($150,000 to $400,000) have a stock of one. The next one is ordered after a sale and takes 10 to 20 hours, if the dealership funds can pay for it.
+- The newest cars need game build 3889. A player whose game does not have a car does not see it in the showroom.
+- On a server that is already running, the new cars get their start stock at the next start. Nothing else in the stock changes.
+- The electric cars (Vivanite, E-Stride) use fuel like every other car.

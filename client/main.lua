@@ -11,6 +11,15 @@ end)
 
 function DealerIsOpen() return isOpen end
 
+-- Newer cars are missing in an older game: this player does not see them, so nobody buys a car their game cannot show.
+local function known(res)
+    if type(res) ~= 'table' or type(res.vehicles) ~= 'table' then return res end
+    local list = {}
+    for _, v in ipairs(res.vehicles) do if IsModelInCdimage(joaat(v.model)) then list[#list + 1] = v end end
+    res.vehicles = list
+    return res
+end
+
 local function close()
     if not isOpen then return end
     if StopPreview then StopPreview() end
@@ -22,7 +31,7 @@ end
 
 local function open()
     if isOpen then return end
-    local res = Callback.await('state')
+    local res = known(Callback.await('state'))
     if not res or not res.ok then
         exports['rsg-core']:Notify(L(res and res.err or 'err_generic'), 'error')
         return
@@ -92,7 +101,7 @@ for _, name in ipairs({ 'state', 'buy', 'payNow', 'settle', 'collect', 'returnCa
         elseif name == 'adminImport' then res = Callback.await(name, d.model, d.qty, d.minutes)
         elseif name == 'adminFunds' then res = Callback.await(name, d.delta)
         else res = Callback.await(name, d.id) end
-        cb(res or { ok = false, err = 'err_generic' })
+        cb(known(res) or { ok = false, err = 'err_generic' })
     end)
 end
 

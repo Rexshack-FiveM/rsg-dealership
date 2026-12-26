@@ -42,7 +42,7 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
 ## Exports (server)
-`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId, place?)` (saves the player's own car and puts it away at `garage:<id>`, `home:<id>` or `dealer`; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4, from?)` (brings a put away car of the player out at a spot; with `from` only when it is at that place, `impound` for the lot; returns `true`, or `false` and an error key), `ImpoundCar(netId, reason)` (an empty car goes to the impound lot; reason `wreck`, `lost`, `restart`, `police` or `owner`; the caller checks who may do it; returns plate and label), `RecoverCar(src, plate)` (the same for the owner, when nobody is near), `GetPlaced(kind)` (all cars in a `garage` or `home`), `SendToDealer(plate, from)` (a garage that is gone gives its car to the dealership).
+`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId, place?)` (saves the player's own car and puts it away at `garage:<id>`, `home:<id>` or `dealer`; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4, from?)` (brings a put away car of the player out at a spot; with `from` only when it is at that place, `impound` for the lot; returns `true`, or `false` and an error key), `ImpoundCar(netId, reason)` (an empty car goes to the impound lot; reason `wreck`, `lost`, `restart`, `police` or `owner`; the caller checks who may do it; returns plate and label), `RecoverCar(src, plate)` (the same for the owner, when nobody is near), `SendHome(netId)` (an empty car goes back to the dealership, free of charge; returns `true` or `false`), `GetPlaced(kind)` (all cars in a `garage` or `home`), `SendToDealer(plate, from)` (a garage that is gone gives its car to the dealership).
 
 A resource that keeps cars has the export `GetPlace(kind, id)`, which returns `{ label, x, y }`. `server/places.lua` asks it for the phone and the showroom.
 
@@ -126,3 +126,6 @@ The catalogue has 27 more cars, from the game updates of 2023 to 2026 (45 in tot
 
 ## 1.13.1: fixes
 A refund (the sale, an instalment or the settlement could not be saved) is no longer lost when the player leaves the server at that moment. Needs rsg-core 2.24.0.
+
+## 1.14.0: car meet
+New server export `SendHome(netId)`: puts an empty car back at the dealership, free of charge. rsg-carmeet uses it for cars whose owner left the server.

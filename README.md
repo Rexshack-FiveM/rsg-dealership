@@ -94,3 +94,6 @@ The catalogue has 27 more cars, from the game updates of 2023 to 2026 (45 in tot
 
 ## 1.13.1: fixes
 A refund (the sale, an instalment or the settlement could not be saved) is no longer lost when the player leaves the server at that moment. Needs rsg-core 2.24.0.
+
+## 1.14.0: car meet
+New server export `SendHome(netId)`: puts an empty car back at the dealership, free of charge. rsg-carmeet uses it for cars whose owner left the server.

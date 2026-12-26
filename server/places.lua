@@ -186,6 +186,18 @@ exports('ImpoundCar', function(netId, reason)
     return nil, 'err_vehicle'
 end)
 
+-- SendHome: an empty car goes back to the dealership, free of charge (rsg-carmeet, for a car that was left behind). The caller checks who may do that.
+-- Returns true, or false when somebody sits in it or it is not one of the cars from here.
+exports('SendHome', function(netId)
+    netId = math.tointeger(netId)
+    local ent = Dealer.ready and netId and NetworkGetEntityFromNetworkId(netId)
+    if not ent or ent == 0 or not DoesEntityExist(ent) then return false end
+    for id, v in pairs(spawned) do
+        if v == ent then return empty(ent) and Dealer.putAway(id, 'dealer') end
+    end
+    return false
+end)
+
 -- RecoverCar: an owner has their own car brought to the impound lot, for a car that is stuck or under water.
 -- Nobody may be in it or close to it. Returns true, or false and an error key.
 exports('RecoverCar', function(src, plate)

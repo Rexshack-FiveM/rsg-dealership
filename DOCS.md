@@ -42,18 +42,18 @@ The server spawns the car at the bay with the agreement's plate and state bag `r
 - Upgrading an existing install: the four columns are added automatically; for a manual upgrade run `ALTER TABLE rsg_dealership_vehicles ADD COLUMN fuel FLOAT NOT NULL DEFAULT 50, ADD COLUMN engine FLOAT NOT NULL DEFAULT 1000, ADD COLUMN body FLOAT NOT NULL DEFAULT 1000, ADD COLUMN tank FLOAT NOT NULL DEFAULT 1000;`.
 
 ## Exports (server)
-`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId, place?)` (saves the player's own car and puts it away at `garage:<id>`, `home:<id>` or `dealer`; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4, from?)` (brings a put away car of the player out at a spot; with `from` only when it is at that place, `impound` for the lot; returns `true`, or `false` and an error key), `ImpoundCar(netId, reason)` (an empty car goes to the impound lot; reason `wreck`, `lost`, `restart`, `police` or `owner`; the caller checks who may do it; returns plate and label), `RecoverCar(src, plate)` (the same for the owner, when nobody is near), `SendHome(netId)` (an empty car goes back to the dealership, free of charge; returns `true` or `false`), `GetPlaced(kind)` (all cars in a `garage` or `home`), `SendToDealer(plate, from)` (a garage that is gone gives its car to the dealership).
+`GetStock(model?)`, `GetFunds()`, `Import(model, qty, minutes?)`, `GetOwnedVehicles(citizenid)`, `HasKey(src, plate)`, `GetSpawnedCar(netId)` (`{ plate, model, label, owner, price, repair }` of a collected car, or `nil`), `StoreCar(src, netId, place?)` (saves the player's own car and puts it away at `garage:<id>`, `home:<id>` or `dealer`; returns the plate, or `nil` and an error key), `SpawnCar(src, plate, vector4, from?)` (brings a put away car of the player out at a spot; with `from` only when it is at that place, `impound` for the lot; returns `true`, or `false` and an error key), `ImpoundCar(netId, reason)` (an empty car goes to the impound lot; reason `wreck`, `lost`, `restart`, `police` or `owner`; the caller checks who may do it; returns plate and label), `RecoverCar(src, plate)` (the same for the owner, when nobody is near), `SendHome(netId)` (an empty car goes back to the dealership, free of charge; returns `true` or `false`), `CheckPlate(netId, text)` and `SetPlate(netId, text)` (custom number plates, see 1.15.0), `FindPlate(text)` (the plate a car has now, for its present or a former plate, or `nil`), `GetPlaced(kind)` (all cars in a `garage` or `home`), `SendToDealer(plate, from)` (a garage that is gone gives its car to the dealership).
 
 A resource that keeps cars has the export `GetPlace(kind, id)`, which returns `{ label, x, y }`. `server/places.lua` asks it for the phone and the showroom.
 
 ## Events (server)
-`rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. `rsg-dealership:server:ready` when the cars are loaded. Clients cannot fire them.
+`rsg-dealership:server:carSpawned (vehicle, plate)` after a car was collected and prepared. `rsg-dealership:server:carGone (plate)` when a car was repossessed or its owner's character was deleted. `rsg-dealership:server:plateChanged (old plate, new plate, model hash, citizenid)` when a collected car got another plate. `rsg-dealership:server:ready` when the cars are loaded. Clients cannot fire them.
 
 ## Callbacks
 `state`, `buy`, `payNow`, `settle`, `collect`, `returnCar`, `repair`, `lock`, `admin`, `adminImport`, `adminFunds`. All validate on the server (position, cooldown, stock, limits).
 
 ## Tables
-`rsg_dealership_state`, `rsg_dealership_stock`, `rsg_dealership_imports`, `rsg_dealership_vehicles`.
+`rsg_dealership_state`, `rsg_dealership_stock`, `rsg_dealership_imports`, `rsg_dealership_vehicles`, `rsg_dealership_plates` (former plates).
 
 ## Discord log
 Channel `dealership`; see the README.
@@ -132,3 +132,10 @@ New server export `SendHome(netId)`: puts an empty car back at the dealership, f
 
 ## 1.14.1: fix
 The finance window no longer shows the word "null" when a car is paid in full.
+
+## 1.15.0: custom number plates
+A collected car can get another plate, for good. rsg-mechanic 1.3.0 sells them. `CheckPlate(netId, text)` returns the text as it will be written, or `nil` and an error key (`err_vehicle`, `err_plate_text`, `err_plate_blocked`, `err_plate_same`, `err_plate_taken`). `SetPlate(netId, text)` checks again, saves it and returns the new and the old plate. The calling resource decides who may do it and takes the money.
+- Rules in `Config.Plates`: length, plates of job vehicles, blocked words, and how long an old plate stays reserved for its car (`KeepDays`).
+- A resource that saves something by plate has to follow the event `rsg-dealership:server:plateChanged`. rsg-customs 1.3.2, rsg-inventory 2.21.1 and rsg-anpr 1.0.3 do; update them together with this version.
+- New table `rsg_dealership_plates`, made on start.
+- Plates shorter than 8 characters are now read correctly after a restart of this resource and by `HasKey`.

@@ -240,6 +240,7 @@ AddEventHandler('rsg-core:server:characterDeleted', function(cid)
     for _, r in ipairs(rows) do
         despawn(r.id)
         TriggerEvent('rsg-dealership:server:carGone', r.plate)
+        MySQL.update('DELETE FROM rsg_dealership_plates WHERE vehicle = ?', { r.id })
         if r.status ~= 'repossessed' and catalogue[r.model] then Dealer.setStock(r.model, (stock[r.model] or 0) + 1) end
     end
     if #rows > 0 then MySQL.update('DELETE FROM rsg_dealership_vehicles WHERE citizenid = ?', { cid }) end

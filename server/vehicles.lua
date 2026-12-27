@@ -104,9 +104,9 @@ end)
 exports('HasKey', function(src, plate)
     local d = core:GetPlayerData(tonumber(src))
     if not d or type(plate) ~= 'string' then return false end
-    plate = plate:gsub('%s+$', '')
+    plate = plate:gsub('^%s+', ''):gsub('%s+$', '')
     for id, v in pairs(spawned) do
-        if owners[id] == d.citizenid and DoesEntityExist(v) and (GetVehicleNumberPlateText(v) or ''):gsub('%s+$', '') == plate then return true end
+        if owners[id] == d.citizenid and DoesEntityExist(v) and Dealer.plateOf(v) == plate then return true end
     end
     return false
 end)

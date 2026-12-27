@@ -69,6 +69,18 @@ Config.Collect = {
     ReturnDistance = 40.0,  -- metres from the bay to return it
 }
 
+-- Custom number plates. Another resource sells them (rsg-mechanic); the rules for the text are here.
+-- Letters, digits and spaces only. Two plates that differ only in their spaces count as the same plate.
+Config.Plates = {
+    Min = 2, Max = 8,   -- characters; the game shows 8 at most
+    KeepDays = 30,      -- the old plate stays reserved for the car this long, and the police still find the car by it
+    -- Plates of job vehicles: refused when three or four digits follow, so nobody drives around with a copy.
+    Reserved = { 'LSPD', 'LSFD', 'EMS', 'MECH', 'TOW', 'CAB', 'BINS', 'PIZZ', 'NEWS', 'PHRM', 'GRUP', 'BOBC', 'HOME', 'DIVE', 'FISH', 'TOUR',
+        'WASH', 'SMOKE', 'CRGO', 'ARM', 'BAR', 'SUP', 'LAB', 'RACE', 'MEET', 'KC' },
+    -- Refused anywhere in a plate. Digits that look like letters count as those letters (0 O, 1 I, 3 E, 4 A, 5 S).
+    Blocked = { 'LSPD', 'LSFD', 'POLICE', 'SHERIFF', 'PREVIEW', 'CARMEET', 'AMAIL', 'NIGG', 'FAGG', 'NAZI', 'HITLER', 'KKK' },
+}
+
 -- Catalogue. model is the game model name. price is the retail price. max stock, start stock, lead = import time in
 -- minutes, import = false for cars that are never re-imported. type is the game vehicle type for spawning.
 Config.Vehicles = {

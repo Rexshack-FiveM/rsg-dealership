@@ -100,3 +100,6 @@ New server export `SendHome(netId)`: puts an empty car back at the dealership, f
 
 ## 1.14.1: fix
 The finance window no longer shows the word "null" when a car is paid in full.
+
+## 1.15.0: custom number plates
+Mechanics (rsg-mechanic 1.3.0) can give a car a plate with the text its owner wants. The rules for the text are in `Config.Plates`. The new table is made on start. Update rsg-customs, rsg-inventory and rsg-anpr together with this version.

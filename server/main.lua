@@ -61,6 +61,7 @@ MySQL.ready(function()
             plate VARCHAR(8) NOT NULL, price INT NOT NULL, deposit INT NOT NULL, financed INT NOT NULL, instalment INT NOT NULL, terms INT NOT NULL, paid INT NOT NULL DEFAULT 0,
             missed INT NOT NULL DEFAULT 0, next_due INT UNSIGNED NOT NULL DEFAULT 0, status VARCHAR(12) NOT NULL, created INT UNSIGNED NOT NULL, fuel FLOAT NOT NULL DEFAULT 50, engine FLOAT NOT NULL DEFAULT 1000, body FLOAT NOT NULL DEFAULT 1000, tank FLOAT NOT NULL DEFAULT 1000, place VARCHAR(40) NOT NULL DEFAULT 'dealer',
             UNIQUE KEY plate (plate), KEY citizenid (citizenid), KEY due (status, next_due))]])
+        MySQL.query.await('CREATE TABLE IF NOT EXISTS rsg_dealership_plates (plate VARCHAR(8) NOT NULL PRIMARY KEY, vehicle INT UNSIGNED NOT NULL, changed INT UNSIGNED NOT NULL, KEY vehicle (vehicle))')
         for _, c in ipairs({ { 'fuel', 'FLOAT NOT NULL DEFAULT 50' }, { 'engine', 'FLOAT NOT NULL DEFAULT 1000' }, { 'body', 'FLOAT NOT NULL DEFAULT 1000' }, { 'tank', 'FLOAT NOT NULL DEFAULT 1000' } }) do
             local has = MySQL.scalar.await('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', { 'rsg_dealership_vehicles', c[1] })
             if (tonumber(has) or 0) == 0 then MySQL.query.await('ALTER TABLE rsg_dealership_vehicles ADD COLUMN ' .. c[1] .. ' ' .. c[2]) end

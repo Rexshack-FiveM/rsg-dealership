@@ -15,6 +15,9 @@ local HANDLER = { garage = 'rsg-garages', impound = 'rsg-garages', home = 'rsg-h
 local PLACES = { dealer = true, garage = true, home = true }
 local REASONS = { wreck = true, lost = true, restart = true, police = true, owner = true }
 
+-- The game fills a short plate up with spaces, on both sides.
+function Dealer.plateOf(veh) return ((GetVehicleNumberPlateText(veh) or ''):gsub('^%s+', ''):gsub('%s+$', '')) end
+
 local function started(name) return GetResourceState(name) == 'started' end
 
 function Dealer.validPlace(place)
@@ -143,7 +146,7 @@ function Dealer.findCars()
     for _, veh in ipairs(GetAllVehicles()) do
         local cid = Entity(veh).state.rsg_owner
         if cid then
-            local plate = (GetVehicleNumberPlateText(veh) or ''):gsub('%s+$', '')
+            local plate = Dealer.plateOf(veh)
             local r = MySQL.single.await("SELECT id FROM rsg_dealership_vehicles WHERE plate = ? AND citizenid = ? AND status <> 'repossessed'", { plate, cid })
             if r and not spawned[r.id] and DoesEntityExist(veh) then
                 spawned[r.id], owners[r.id] = veh, cid

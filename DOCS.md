@@ -129,3 +129,6 @@ A refund (the sale, an instalment or the settlement could not be saved) is no lo
 
 ## 1.14.0: car meet
 New server export `SendHome(netId)`: puts an empty car back at the dealership, free of charge. rsg-carmeet uses it for cars whose owner left the server.
+
+## 1.14.1: fix
+The finance window no longer shows the word "null" when a car is paid in full.

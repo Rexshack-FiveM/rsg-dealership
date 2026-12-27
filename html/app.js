@@ -74,12 +74,12 @@ function financeModal(v) {
   const upd = () => {
     const p = S.deposits[di], q = quote(v.price, p, ti);
     termWrap.classList.toggle('dim', p >= 100);
-    sum.replaceChildren(
+    sum.replaceChildren(...[
       h('div', { class: 'big' }, q.n ? h('span', null, q.n + ' × ', h('b', null, money(q.instalment))) : h('b', null, money(q.total)), q.n ? h('small', null, t('every') + ' ' + S.hours + 'h') : null),
       h('div', { class: 'line' }, h('span', null, t('deposit')), h('b', { class: canPay(q.deposit) ? '' : 'bad' }, money(q.deposit))),
       q.n ? h('div', { class: 'line' }, h('span', null, t('financed')), h('b', null, money(q.financed))) : null,
       q.n ? h('div', { class: 'line' }, h('span', null, t('interest')), h('b', null, q.rate + '%')) : null,
-      h('div', { class: 'line total' }, h('span', null, t('total')), h('b', null, money(q.total))));
+      h('div', { class: 'line total' }, h('span', null, t('total')), h('b', null, money(q.total)))].filter(Boolean));
     go.disabled = !canPay(q.deposit);
   };
   const depWrap = chips(S.deposits.map(p => p >= 100 ? t('pay_in_full') : p + '%'), () => di, i => { di = i; upd(); });

@@ -4,7 +4,7 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 
 ## Features
 - Redesigned NUI: search, class filter, sort and in-stock toggle in the showroom; finance dialog with deposit and term chips and a live cost breakdown; "My cars" cards with plate, payment progress, fuel and condition bars and balance tiles.
-- Showroom NUI at the dealership (marker + E): price, stock, and the arrival time of the next shipment.
+- Showroom NUI at the dealership (talk to the salesperson): price, stock, and the arrival time of the next shipment.
 - Hire purchase: choose a deposit (10-50%, or pay in full) and a term (4, 8 or 12 instalments with 6-18% interest). Instalments are taken from the bank every 24 hours while you are online.
 - Miss 3 in a row and the car is repossessed and goes back into stock; what you paid is kept.
 - Pay an instalment early, or settle the agreement with half the remaining interest waived.
@@ -19,13 +19,13 @@ Car dealership for the RSG framework (FiveM for GTA V Enhanced). Cars are bought
 - Works with rsg-economy (sales tax, price multipliers, demand) and the shared Discord log.
 
 ## Target
-With rsg-target running, hold the target key (Left Alt), aim at the showroom spot and click "Browse cars". Without it, or with `Config.UseTarget = false`, the marker and E are used. Refuelling is done at pumps with rsg-fuel.
+A salesperson stands in the showroom. With rsg-target running, hold the target key (Left Alt), aim at them and click "Browse cars". Without it, or with `Config.UseTarget = false`, press E next to them. `Config.Npc` changes how they look or removes them. Refuelling is done at pumps with rsg-fuel.
 
 ## Install
 1. Put `rsg-dealership` in resources, after `rsg-core`, `rsg-economy` and `oxmysql`.
 2. `ensure rsg-dealership` in server.cfg.
 3. Tables are created automatically. `sql/rsg-dealership.sql` is there for a manual import.
-4. Check the showroom `coords` and the delivery `bay` in `shared/config.lua` in game.
+4. Check the salesperson's `coords` and `heading` and the delivery `bay` in `shared/config.lua` in game.
 
 ## Staff (ACE `rsg.admin`)
 - `/importcar [model] [quantity] [minutes]`: free import order.
@@ -103,3 +103,6 @@ The finance window no longer shows the word "null" when a car is paid in full.
 
 ## 1.15.0: custom number plates
 Mechanics (rsg-mechanic 1.3.0) can give a car a plate with the text its owner wants. The rules for the text are in `Config.Plates`. The new table is made on start. Update rsg-customs, rsg-inventory and rsg-anpr together with this version.
+
+## 1.16.0: salesperson
+Players target a salesperson in the showroom instead of an empty spot or a marker.

@@ -4,7 +4,7 @@
 rsg-core, oxmysql, and rsg-fuel for fuel (start it first). Uses rsg-economy through `@rsg-core/shared/economy.lua` (works without it).
 
 ## Config (`shared/config.lua`)
-- `Dealerships`: `coords` (showroom), `bay` (vector4 where cars appear), `blip`.
+- `Dealerships`: `coords` and `heading` (salesperson), `npc` (optional ped model), `bay` (vector4 where cars appear), `blip`.
 - `HirePurchase`: `Deposits`, `Terms` (`n`, `rate`), `IntervalHours`, `RetryHours`, `MaxMissed`, `MaxAgreements`, `SettleDiscount`.
 - `Import`: `Enabled`, `CheckMinutes`, `MaxOrdersPerCheck`, `CostRate`, `CostVariance`, `DelayChance`, `DelayFactor`, `DemandDays`, `StartFunds`, `FundsCap`, `Scarcity`.
 - `Collect`: `ReplaceFee` (only without rsg-garages), `WreckMinutes`, `RecoverDistance`, `ReturnDistance`.
@@ -27,7 +27,9 @@ Stock only grows when a shipment arrives (checked every 30 s). Every `CheckMinut
 The server spawns the car at the bay with the agreement's plate and state bag `rsg_owner` (citizenid). Returning requires being within `ReturnDistance` of the bay. A lost car goes to the impound lot of rsg-garages. Without that resource it is collected here again for `ReplaceFee`, or free when it was out at a server restart. Locks, fuel and damage are covered below. Only the owner has a key; there is no key sharing.
 
 ## Target
-`Config.UseTarget` (default true) and `Config.TargetRadius`. When rsg-target is started each dealership `coords` becomes a sphere zone with a "Browse cars" option, re-registered if rsg-target restarts; the marker and E prompt are then not drawn. The server still checks position, so the target is a convenience only.
+A salesperson stands at the `coords` of each dealership, facing `heading`. `Config.Npc` sets the ped `Model`, the `Scenario` and the `Range` in metres within which they are made; `npc` on a dealership gives it another model. They exist only in the player's own game.
+
+With `Config.UseTarget` (default true) and rsg-target running, they have a "Browse cars" option, added again if rsg-target restarts. Without rsg-target, E works next to them. With `Config.Npc = false`, or when the model cannot be loaded, the spot itself is the target (`Config.TargetRadius`), or the marker and E without rsg-target. The server still checks position, so the target is a convenience only.
 
 ## Pictures and preview
 - `Config.ImageUrl` (default `https://docs-backend.fivem.net/vehicles/{model}.webp`, the FiveM docs thumbnails; players need internet access to see them) or a per-vehicle `image`. For your own pictures use `nui://rsg-dealership/html/img/{model}.webp` and put the files in `html/img/`. A missing picture is hidden.
@@ -139,3 +141,6 @@ A collected car can get another plate, for good. rsg-mechanic 1.3.0 sells them. 
 - A resource that saves something by plate has to follow the event `rsg-dealership:server:plateChanged`. rsg-customs 1.3.2, rsg-inventory 2.21.1 and rsg-anpr 1.0.3 do; update them together with this version.
 - New table `rsg_dealership_plates`, made on start.
 - Plates shorter than 8 characters are now read correctly after a restart of this resource and by `HasKey`.
+
+## 1.16.0: salesperson
+A salesperson replaces the empty target spot and the marker. New settings: `Config.Npc`, and `heading` and `npc` on a dealership. A config from an older version has no `Config.Npc` and keeps the old behaviour.

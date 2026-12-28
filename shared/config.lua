@@ -3,10 +3,11 @@ Config = {}
 Config.AutoDatabase = true -- create the tables on start (sql/rsg-dealership.sql stays available for a manual import)
 Config.Ace = 'rsg.admin'   -- staff: see the Imports tab, /importcar and /dealerfunds
 
--- Showrooms. coords: where players stand to browse. bay: where a collected car appears (check it in game: it must be
+-- Showrooms. coords: where the salesperson stands (about one metre above the floor). heading: the way they face.
+-- npc: another ped model for this dealership (optional). bay: where a collected car appears (check it in game: it must be
 -- clear road or pavement). Add more entries for more dealerships (they share one stock).
 Config.Dealerships = {
-    { id = 'pdm', label = 'Premium Deluxe Motorsport', coords = vector3(-56.8, -1096.6, 26.42), bay = vector4(-30.82, -1091.53, 26.42, 335.99),
+    { id = 'pdm', label = 'Premium Deluxe Motorsport', coords = vector3(-56.8, -1096.6, 26.42), heading = 270.0, bay = vector4(-30.82, -1091.53, 26.42, 335.99),
       preview = vector4(-45.84, -1097.06, 26.42, 66.98), -- vector4(x, y, z, heading): where the 3D preview car is shown (default: the delivery bay). Put it on a clear, loaded floor spot.
       blip = { sprite = 225, colour = 3, scale = 0.8 } },
 }
@@ -15,11 +16,15 @@ Config.Dealerships = {
 -- have its own `image` in Config.Vehicles. A missing picture is simply hidden.
 Config.ImageUrl = 'https://docs-backend.fivem.net/vehicles/{model}.webp'
 
-Config.UseTarget = true -- use rsg-target instead of the marker and E (falls back to the marker when rsg-target is not running)
-Config.TargetRadius = 1.5
+-- The salesperson players talk to, made within Range metres. false for none: the spot itself is then the target.
+Config.Npc = { Model = 'ig_siemonyetarian', Scenario = 'WORLD_HUMAN_CLIPBOARD', Range = 50.0 }
+
+Config.UseTarget = true -- use rsg-target on the salesperson (without rsg-target: the E key next to them)
+Config.TargetRadius = 1.5 -- only used without a salesperson
 Config.InteractDistance = 2.0
 Config.MarkerDistance = 10.0
 Config.OpenKey = 38 -- E
+-- Only drawn when there is no salesperson and rsg-target is not used.
 Config.Marker = { type = 36, size = 0.7, r = 59, g = 130, b = 246, a = 170 }
 
 -- Hire purchase. The deposit is a share of the price, the rest (plus interest) is paid in equal instalments.

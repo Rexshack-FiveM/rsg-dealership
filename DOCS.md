@@ -144,3 +144,14 @@ A collected car can get another plate, for good. rsg-mechanic 1.3.0 sells them. 
 
 ## 1.16.0: salesperson
 A salesperson replaces the empty target spot and the marker. New settings: `Config.Npc`, and `heading` and `npc` on a dealership. A config from an older version has no `Config.Npc` and keeps the old behaviour.
+
+## 1.17.0: selling and giving cars to other players
+`server/transfer.lua` and `client/transfer.lua`. Settings in `Config.PlayerSales`: `Enabled`, `Command` (`sellcar`, false for none), `Distance` (metres from the car, both players), `MaxPrice`, `OfferSeconds`, `Cooldown` (seconds between two offers of one player), `BankFee`. A config from an older version has no `Config.PlayerSales`: the feature is then off.
+- Callbacks: `saleInfo(netId)`, `saleOffer(netId, buyer, price)` (price 0 is a gift) and `saleAnswer(offer id, 'bank' | 'cash' | false)`. The server checks ownership, distance, routing bucket, that both players are up and not in cuffs or jail, that the car stands still, is not on show at rsg-carmeet and is paid off. It checks again when the buyer says yes. The buyer pays the price and fee they were shown.
+- Cars on hire purchase cannot be sold: the agreement has to be settled first.
+- The new owner is written only when the car still belongs to the seller. When that fails, or the seller cannot be paid, the buyer gets the price and the fee back.
+- Ledger: `transfer:vehicle_out`, `transfer:vehicle_in` and `transfer:vehicle_back` (neutral), `fee:transfer` (to the treasury), `refund:transfer` (a fee given back).
+- New server event `rsg-dealership:server:ownerChanged (plate, new citizenid, old citizenid)`. Clients cannot fire it.
+- Everything saved by plate (customs parts, trunk, glovebox, the police watch list) stays with the car. Number plate cameras (rsg-anpr) can show the old owner for up to two minutes.
+- Discord channel `dealership`, events `player_sale` and `player_gift`, switch `Config.LogPlayerSales`. A sale of `Config.LogAlert` or more gets the alert level.
+- No database changes.

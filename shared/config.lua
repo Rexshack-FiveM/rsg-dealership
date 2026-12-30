@@ -86,6 +86,17 @@ Config.Plates = {
     Blocked = { 'LSPD', 'LSFD', 'POLICE', 'SHERIFF', 'PREVIEW', 'CARMEET', 'AMAIL', 'NIGG', 'FAGG', 'NAZI', 'HITLER', 'KKK' },
 }
 
+-- Players selling or giving their own car to another player. The car has to be paid off and stand next to both of them.
+Config.PlayerSales = {
+    Enabled = true,
+    Command = 'sellcar', -- also without rsg-target; false for none
+    Distance = 6.0,      -- metres from the car, for both players
+    MaxPrice = 5000000,
+    OfferSeconds = 45,   -- how long the other player has to answer
+    Cooldown = 10,       -- seconds between two offers of one player
+    BankFee = true,      -- the transfer fee of rsg-economy when the buyer pays from the bank (there is none for cash)
+}
+
 -- Catalogue. model is the game model name. price is the retail price. max stock, start stock, lead = import time in
 -- minutes, import = false for cars that are never re-imported. type is the game vehicle type for spawning.
 Config.Vehicles = {
@@ -157,6 +168,7 @@ Config.Damage = { Interval = 30, MinEngine = 250, RepairCost = 1500 }
 
 -- Discord log (rsg-core webhook channel "dealership").
 Config.LogSales = true
+Config.LogPlayerSales = true  -- cars sold or given by one player to another
 Config.LogPayments = true     -- instalments, missed payments and repossessions
 Config.LogImports = true
 Config.LogImpound = true      -- cars that went to the impound lot because they were wrecked or lost

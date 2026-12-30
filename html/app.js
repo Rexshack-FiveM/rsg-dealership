@@ -204,8 +204,69 @@ document.addEventListener('mousemove', e => { if (previewing && drag) { acc.dx +
 document.addEventListener('wheel', e => { if (previewing) acc.zoom += Math.sign(e.deltaY); });
 const endPreview = () => { const v = previewing; previewing = null; post('previewEnd'); return v; };
 
+/* ---------- a car from one player to another ---------- */
+let sale = null; // { page, data, box, busy } while a window is open
+const endSale = () => { if (sale) { sale.box.remove(); sale = null; } };
+async function sendSale(name, body) {
+  const s = sale;
+  if (!s || s.busy) return null;
+  s.busy = true; s.box.classList.add('dim');
+  const r = await post(name, body);
+  s.busy = false; s.box.classList.remove('dim');
+  if (sale === s && !r.ok) toast(t(r.err || 'err_generic'), true);
+  return sale === s ? r : null;
+}
+const saleCar = d => h('div', { class: 'row between' }, h('b', null, d.label), h('span', { class: 'plate' }, d.plate));
+const saleWindow = (title, body, buttons) => { const box = h('div', { class: 'modalbg' }, h('div', { class: 'modal', role: 'dialog', 'aria-label': title }, h('div', { class: 'mhead' }, h('h2', null, title)), h('div', { class: 'mbody' }, body), h('div', { class: 'mfoot' }, buttons))); document.body.append(box); return box; };
+function sellWindow(d) {
+  let buyer = d.people.length === 1 ? d.people[0].id : null, gift = false;
+  const people = h('div', { class: 'chips' }), amount = h('div', { class: 'field' }), note = h('div', { class: 'mut small' });
+  const price = h('input', { type: 'text', inputmode: 'numeric', id: 'sale-price', maxlength: 9, autocomplete: 'off', placeholder: '$',
+    oninput: () => { price.value = price.value.replace(/[^0-9]/g, ''); upd(); }, onfocus: () => post('saleTyping', { on: true }), onblur: () => post('saleTyping', { on: false }) });
+  const value = () => gift ? 0 : parseInt(price.value, 10) || 0;
+  const go = h('button', { class: 'btn pri', onclick: () => sendSale('saleOffer', { buyer, price: value() }) }, t('sale_ask'));
+  const upd = () => {
+    amount.classList.toggle('hidden', gift);
+    const over = value() > d.max;
+    note.textContent = gift ? t('sale_gift_note') : over ? t('sale_max', money(d.max)) : value() > 0 ? money(value()) : d.list ? t('sale_list', money(d.list)) : '';
+    go.disabled = buyer == null || over || (!gift && value() < 1);
+  };
+  const drawPeople = () => people.replaceChildren(...(d.people.length ? d.people.map(p => h('button', { class: 'chip' + (buyer === p.id ? ' on' : ''), type: 'button', 'aria-pressed': String(buyer === p.id), onclick: () => { buyer = p.id; drawPeople(); upd(); } }, p.name + ' (' + p.id + ')')) : [h('span', { class: 'mut small' }, t('sale_nobody'))]));
+  const again = h('button', { class: 'btn', onclick: async () => {
+    const r = await sendSale('saleInfo');
+    if (!r || !r.ok) return;
+    d.people = r.people;
+    if (!d.people.some(p => p.id === buyer)) buyer = d.people.length === 1 ? d.people[0].id : null;
+    drawPeople(); upd();
+  } }, t('sale_refresh'));
+  amount.append(h('label', { class: 'lbl', for: 'sale-price' }, t('sale_price')), price);
+  drawPeople();
+  const box = saleWindow(t('sale_title'), [saleCar(d), h('div', { class: 'row between' }, h('span', { class: 'lbl' }, t('sale_who')), again), people,
+    h('span', { class: 'lbl' }, t('sale_how')), chips([t('sale_sell'), t('sale_give')], () => gift ? 1 : 0, i => { gift = i === 1; upd(); }), amount, note, h('div', { class: 'warnbox' }, t('sale_trunk'))],
+    [h('button', { class: 'btn', onclick: () => post('saleClose') }, t('cancel')), go]);
+  upd();
+  return box;
+}
+function offerWindow(d) {
+  const pay = account => sendSale('saleAnswer', { account });
+  const total = d.price + d.fee, no = h('button', { class: 'btn', onclick: () => post('saleClose') }, t('sale_no'));
+  const box = saleWindow(t(d.price ? 'sale_offer' : 'sale_offer_gift', d.seller), [saleCar(d),
+    h('div', { class: 'stats' }, h('div', null, h('div', { class: 'mut small' }, t('fuel_col')), meter(d.fuel, d.fuel < 15 ? 'bad' : ''), h('b', { class: 'small' }, d.fuel + '%')),
+      h('div', null, h('div', { class: 'mut small' }, t('condition_col')), meter(d.health, d.health < 50 ? 'bad' : d.health < 80 ? 'warn' : ''), h('b', { class: 'small' }, d.health + '%'))),
+    h('div', { class: 'sum' }, h('div', { class: 'big' }, h('b', null, d.price ? money(d.price) : t('sale_free'))),
+      d.fee ? h('div', { class: 'line' }, h('span', null, t('sale_fee')), h('b', null, money(d.fee))) : null,
+      d.price ? h('div', { class: 'line' }, h('span', null, t('bank')), h('b', { class: d.bank < total ? 'bad' : '' }, money(d.bank))) : null,
+      d.price ? h('div', { class: 'line' }, h('span', null, t('cash')), h('b', { class: d.cash < d.price ? 'bad' : '' }, money(d.cash))) : null)],
+    d.price ? [no, h('button', { class: 'btn pri', onclick: () => pay('cash') }, t('sale_pay_cash', money(d.price))), h('button', { class: 'btn pri', onclick: () => pay('bank') }, t('sale_pay_bank', money(total)))]
+      : [no, h('button', { class: 'btn pri', onclick: () => pay('cash') }, t('sale_take'))]);
+  no.focus(); // so a stray Enter buys nothing
+  return box;
+}
+
 window.addEventListener('message', e => {
   const d = e.data;
+  if (d.action === 'openSale') { endSale(); T = d.labels || {}; sale = { page: d.page, busy: false }; sale.box = d.page === 'sell' ? sellWindow(d.data) : offerWindow(d.data); return; }
+  if (d.action === 'closeSale') { endSale(); return; }
   if (d.action === 'preview') {
     if (d.on && previewing) {
       app.classList.add('hidden');
@@ -220,5 +281,5 @@ window.addEventListener('message', e => {
   if (d.action === 'show') { T = d.labels || {}; S = d.data; tab = 'showroom'; A = null; app.classList.remove('hidden'); render(); }
   else if (d.action === 'hide') { app.classList.add('hidden'); bar.classList.add('hidden'); previewing = null; drag = false; document.querySelectorAll('.modalbg').forEach(x => x.remove()); S = null; }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (previewing) endPreview(); else post('close'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (sale) post('saleClose'); else if (previewing) endPreview(); else post('close'); } });
 })();

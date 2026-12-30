@@ -33,7 +33,7 @@ A salesperson stands in the showroom. With rsg-target running, hold the target k
 - The Imports tab in the showroom does the same.
 
 ## Discord log
-Channel `dealership`. Set `set rsg_webhook_dealership "url"` in server.cfg (or the default `rsg_webhook`). Logs sales, instalments, missed instalments, repossessions, import orders and arrivals, and staff funds changes. Switches: `Config.LogSales`, `Config.LogPayments`, `Config.LogImports`, `Config.LogAlert`.
+Channel `dealership`. Set `set rsg_webhook_dealership "url"` in server.cfg (or the default `rsg_webhook`). Logs sales, instalments, missed instalments, repossessions, import orders and arrivals, and staff funds changes. Cars sold or given by players to each other are logged too. Switches: `Config.LogSales`, `Config.LogPlayerSales`, `Config.LogPayments`, `Config.LogImports`, `Config.LogAlert`.
 
 Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
@@ -106,3 +106,10 @@ Mechanics (rsg-mechanic 1.3.0) can give a car a plate with the text its owner wa
 
 ## 1.16.0: salesperson
 Players target a salesperson in the showroom instead of an empty spot or a marker.
+
+## 1.17.0: selling and giving cars to other players
+A player can sell their own car to another player, or give it away. Stand next to the car, target it and choose "Sell or give this car" (or type `/sellcar`), pick the player and set a price. The other player sees the car, its fuel, condition and price, and says yes or no.
+- The car has to be paid off, stand still and be out in the world, with both players next to it.
+- The buyer pays from the bank (with the transfer fee of rsg-economy) or in cash (no fee). The seller gets the full price on the same account.
+- The car keeps its plate, fuel, damage, customs parts and everything in the trunk and glovebox. From that moment only the new owner has the key.
+- Settings: `Config.PlayerSales`. Discord: `Config.LogPlayerSales`.

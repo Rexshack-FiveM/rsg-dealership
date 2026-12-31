@@ -113,3 +113,6 @@ A player can sell their own car to another player, or give it away. Stand next t
 - The buyer pays from the bank (with the transfer fee of rsg-economy) or in cash (no fee). The seller gets the full price on the same account.
 - The car keeps its plate, fuel, damage, customs parts and everything in the trunk and glovebox. From that moment only the new owner has the key.
 - Settings: `Config.PlayerSales`. Discord: `Config.LogPlayerSales`.
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
